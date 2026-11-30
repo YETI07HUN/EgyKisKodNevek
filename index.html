@@ -66,7 +66,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const me=localStorage.pid||(localStorage.pid=crypto.randomUUID());
 $('nick').value=localStorage.nick||'';
-let room,hb,pi,mp,gs,skips=[],cur='',lastSig='',hideEnd=false,endSig='';
+let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='',lastSig='',hideEnd=false,endSig='';
 function view(id){
  if(cur!=id){cur=id;lastSig=''}
  ['menu','lobby','game'].forEach(s=>$(s).style.display=s==id?'flex':'none');
@@ -104,10 +104,10 @@ async function leave(m){
 async function poll(){
  const [{data:s,error},{data:sk}]=await Promise.all([
   sb.rpc('cn_state',{p_room:room,p_player:me}),
-  sb.rpc('cn_skip_info',{p_room:room})]);
+  sb.rpc('cn_vote_info',{p_room:room})]);
  if(!room)return;
  if(error){$('hint').textContent='Hiba: '+error.message;return}
- skips=sk||[];
+ vote=sk||vote;skips=vote.skips;
  const r=s.room;
  if(!r)return leave('A szoba megszűnt.');
  mp=s.players.find(p=>p.player_id==me);
@@ -135,7 +135,7 @@ const startReq=async()=>{if(await rpc('cn_start',{p_room:room,p_host:me}))poll()
 /* ============ 6. Játék ============ */
 function renderGame(r,s){
  const g=gs,over=g.winner!=null,mine=mp.team==g.turn,isHost=r.host_id==me;
- const need=Math.ceil(g.n/2),voted=skips.includes(me);
+ const n=vote.n,need=vote.need,voted=skips.includes(me),myMarks=vote.marks.filter(m=>m.p==me).length;
  if(!over){hideEnd=false;endSig=''}
  if(!localStorage.cn_tut){localStorage.cn_tut=1;openHelp('tut')}   // első játéknál automatikus útmutató
  $('gt').textContent='Kódnevek – '+r.name;
@@ -146,16 +146,16 @@ function renderGame(r,s){
   $(w).classList.toggle('on',on);$('a'+k).textContent=on?'◄ KÖRÖN':'';$('n'+k).textContent=n;
   $('m'+k).innerHTML=s.players.filter(p=>p.team==t).map(p=>`<div class="m${p.spy?' sp':''}">${esc(p.nick)}${p.player_id==me?' (te)':''}${p.afk?' [AFK]':''}${on&&skips.includes(p.player_id)?' [passz]':''}<small>${p.spy?'KÉMFŐNÖK':'találgató'}</small></div>`).join('')});
  // állapotsor
- $('info').innerHTML=over?`A ${g.winner?'KÉK':'PIROS'} CSAPAT NYERT!`:g.phase=='clue'?`${g.turn?'A kék':'A piros'} kémfőnök nyomot ad…`:`NYOM: <b>${esc(g.clue)}</b> – ${g.num} &nbsp;(még ${g.left} tipp)<br><small>${g.n==1?'Jelöld be a lapot, majd kattints rá újra a felfordításhoz. Kör befejezése: egy gombnyomás.':`Felfordításhoz és a kör befejezéséhez is ${need} jelölés/szavazat kell (${g.n} találgató).`}</small>`;
+ $('info').innerHTML=over?`A ${g.winner?'KÉK':'PIROS'} CSAPAT NYERT!`:g.phase=='clue'?`${g.turn?'A kék':'A piros'} kémfőnök nyomot ad…`:`NYOM: <b>${esc(g.clue)}</b> – ${g.num} &nbsp;(még ${g.left} tipp)<br><small>Jelölj meg egy vagy több lapot. Ha egy lapra ${need} jelölés gyűlt (zöld keret), az egyik jelölő még egyszer rákattint a felfordításhoz. Kör befejezése: ${n>1?need+' szavazat':'egy gombnyomás'}.</small>`;
  // tábla
- const mk={};g.marks.forEach(m=>(mk[m.i]=mk[m.i]||[]).push(m.p));
+ const mk={},rd=new Set(vote.ready);vote.marks.forEach(m=>(mk[m.i]=mk[m.i]||[]).push(m.p));
  $('grid').innerHTML=g.words.map((w,i)=>{const c=g.col[i],m=mk[i]&&!g.rev[i]?mk[i]:null;
-  return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
+  return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}${m&&rd.has(i)?' rd':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
  // gombok (csak változáskor épül újra, hogy a beírt nyom ne törlődjön)
- const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted].join();
+ const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted,myMarks].join();
  if(sig!=lastSig){lastSig=sig;let h='';
   if(!over&&mine&&g.phase=='clue'&&mp.spy)h=`<input id="cw" maxlength="30" placeholder="Egy szavas nyom"><select id="cnum">${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}</select><button onclick="clue()">Nyom küldése</button>`;
-  else if(!over&&mine&&g.phase=='guess'&&!mp.spy)h=`<button onclick="pass()">Kör befejezése${g.n>1?` – szavazás ${skips.length}/${need}${voted?' ✓':''}`:''}</button>`;
+  else if(!over&&mine&&g.phase=='guess'&&!mp.spy)h=`<button onclick="pass()">Kör befejezése${n>1?` – szavazás ${skips.length}/${need}${voted?' ✓':''}`:''}</button>${myMarks?`<button onclick="clearMarks()">Jelöléseim törlése (${myMarks})</button>`:''}`;
   if(isHost)h+=`<button onclick="newGame()">${over?'Új játék':'Vissza a lobbiba'}</button>`;
   $('ctl').innerHTML=h}
  // győzelem / vereség
@@ -171,6 +171,7 @@ function renderGame(r,s){
 }
 async function clue(){const w=$('cw').value.trim();if(w&&await rpc('cn_clue',{p_room:room,p_player:me,p_word:w,p_num:+$('cnum').value}))poll()}
 const pass=async()=>{if(await rpc('cn_pass',{p_room:room,p_player:me}))poll()};
+const clearMarks=async()=>{if(await rpc('cn_clear_marks',{p_room:room,p_player:me}))poll()};
 const newGame=async()=>{if(await rpc('cn_end',{p_room:room,p_host:me}))poll()};
 $('grid').onclick=async e=>{
  const t=e.target.closest('.t');if(!t||!gs)return;const g=gs,i=+t.dataset.i;
@@ -185,7 +186,7 @@ const STEPS=[
  ['A kártyák',`${MINI}<ul><li><b>9</b> lapja van a kezdő csapatnak, <b>8</b> a másiknak</li><li><b>7 semleges</b> lap</li><li><b>1 fekete (☠) lap</b>: aki felfordítja, azonnal veszít</li></ul>`],
  ['Szerepek',`<p><b>Kémfőnök</b> (csapatonként egy): látja a lapok színét és nyomot ad. Tippelni nem tud.</p><p><b>Találgatók</b> (a csapat többi tagja): nem látják a színeket, a nyom alapján keresik a saját lapjaikat.</p>`],
  ['Nyomadás',`<p>A kémfőnök <b>egy szavas nyomot</b> és egy <b>számot</b> ad. A szám azt mutatja, hány lapra gondol a nyommal.</p><p>A nyom nem lehet a táblán lévő szó. A csapatnak <b>szám + 1</b> tippje van.</p>`],
- ['Tippelés: jelölés',`<p>Kattints egy lapra: ezzel <b>jelölöd</b>, mit akarsz felfordítani (sárga szám a lap sarkán, szaggatott keret a te jelölésed körül).</p><ul><li><b>Egy találgató</b> esetén először bejelölöd, a <b>második kattintásra</b> fordul fel.</li><li><b>Több találgató</b> esetén a csapat <b>felének</b> (felfelé kerekítve) ugyanarra a lapra kell jelölnie. Újabb kattintással visszavonod a jelölésed.</li></ul>`],
+ ['Tippelés: jelölés és megerősítés',`<p>Kattints egy lapra: ezzel <b>jelölöd</b>, hogy szerinted az lehet a jó (sárga szám a sarkán, szaggatott keret a te jelölésed körül). <b>Több lapot is</b> megjelölhetsz, újabb kattintással visszavonod.</p><p>Ha egy lapra elég jelölés gyűlt (a csapat <b>fele</b>, felfelé kerekítve; egy találgatónál 1), <b>zöld keretet</b> kap. Ekkor az egyik jelölő <b>még egyszer rákattint</b>, és csak ekkor fordul fel, így mindenki látja, mire szavaztatok. A „Jelöléseim törlése" gombbal minden jelölésed eltűnik.</p>`],
  ['Felfordítás után',`<ul><li><b>Saját színű lap:</b> mehet tovább a tippelés</li><li><b>Semleges lap:</b> vége a körnek</li><li><b>Ellenfél lapja:</b> vége a körnek, és a másik csapatnak segítettetek</li><li><b>Fekete lap (☠):</b> azonnali vereség</li></ul>`],
  ['Kör befejezése',`<p>Ha nem akartok tovább tippelni, a <b>Kör befejezése</b> gombbal lezárhatjátok a kört.</p><p>Több találgatónál ez is <b>szavazás</b>: a csapat felének (felfelé kerekítve) meg kell nyomnia. Újra megnyomva visszavonod a szavazatod.</p>`],
  ['Nyerés és vesztés',`<p>Nyer az a csapat, amelyik elsőként felfordítja az összes saját lapját, vagy amelynek az ellenfele a fekete lapot fordítja fel.</p><p>Ha véletlenül AFK-zol, nem esel ki: <b>20 perc</b> után kerülsz ki a szobából, de utána is visszaléphetsz a szobalistából.</p>`]];
@@ -195,9 +196,9 @@ const roleStep=()=>mp?(mp.spy
  :['Jó játékot!','<p>Csatlakozz egy szobához vagy hosztolj egyet, és a játék közben a Súgó gombbal bármikor visszatérhetsz ide.</p>'];
 const RULES=`<h4>Játékosok</h4><ul><li>Bármennyi játékos csatlakozhat, akár már elindult játékhoz is.</li><li>Indításhoz mindkét csapatban legalább 2 játékos kell.</li><li>Egy szobában nem lehet két azonos nevű játékos.</li><li>Csapatonként egy kémfőnök van. A lobbyban a gomb újabb megnyomásával lemondhatsz róla; ha nincs jelentkező, a rendszer sorsol.</li></ul>
 <h4>Lapok</h4><ul><li>25 lap: 9 + 8 csapatlap (a kezdőé a 9), 7 semleges, 1 fekete.</li></ul>
-<h4>Egy kör</h4><ol><li>A kémfőnök ad egy egyszavas nyomot és egy számot (nem lehet a táblán lévő szó).</li><li>A találgatók jelölnek, majd felfordítanak: egy találgatónál két kattintás, többnél a csapat felének (felfelé kerekítve) ugyanarra a lapra kell jelölnie.</li><li>A kör véget ér, ha rossz (semleges vagy ellenfél) lapot fordítanak fel, elfogynak a tippek (szám + 1), vagy a csapat felének szavazata alapján kihagyják.</li></ol>
+<h4>Egy kör</h4><ol><li>A kémfőnök ad egy egyszavas nyomot és egy számot (nem lehet a táblán lévő szó).</li><li>A találgatók jelölnek, majd felfordítanak: a találgatók több lapot is megjelölhetnek; ha egy lapra elég jelölés gyűlt (a csapat fele, felfelé kerekítve), az egyik jelölő még egyszer rákattint, és csak ekkor fordul fel.</li><li>A kör véget ér, ha rossz (semleges vagy ellenfél) lapot fordítanak fel, elfogynak a tippek (szám + 1), vagy a csapat felének szavazata alapján kihagyják.</li></ol>
 <h4>Győzelem</h4><ul><li>Az nyer, aki elsőként felfordítja az összes saját lapját.</li><li>A fekete lapot felfordító csapat azonnal veszít.</li></ul>
-<h4>AFK és kilépés</h4><ul><li>Inaktivitás miatt csak 20 perc után kerülsz ki a szobából, és utána is visszaléphetsz.</li><li>Ha a host kilép, a szoba új hostot kap.</li></ul>`;
+<h4>AFK és kilépés</h4><ul><li>Inaktivitás miatt csak 20 perc után kerülsz ki a szobából, és utána is visszaléphetsz.</li><li>Ha a host kilép, a szoba új hostot kap.</li><li>Ha kémfőnökként kilépsz, abban a játékban nem léphetsz vissza (mert ismered a színeket); a játék végén újra csatlakozhatsz.</li></ul>`;
 let hTab='tut',hStep=0;
 function openHelp(tab){if(tab!=hTab||$('help').style.display!='flex')hStep=0;hTab=tab;$('help').style.display='flex';renderHelp()}
 function closeHelp(){$('help').style.display='none'}
