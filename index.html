@@ -1,105 +1,86 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kódnevek</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#008080;color:#000;font:13px Tahoma,Verdana,sans-serif}
-.v{display:none;flex-direction:column;align-items:center;gap:14px;padding:18px;min-height:100vh}
-h1{margin:4px 0;color:#fff;font:bold 36px 'Courier New',monospace;letter-spacing:4px;text-shadow:3px 3px 0 #000}
-.card,.win{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #000}
-.card{padding:10px;width:min(760px,100%)}
-.card h3{background:#000080;color:#fff;margin:-10px -10px 10px;padding:3px 8px;font-size:13px}
-input,select{font:inherit;padding:4px 6px;background:#fff;color:#000;border:2px solid;border-color:#404040 #fff #fff #404040;border-radius:0}
-button{font:inherit;padding:5px 14px;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;box-shadow:1px 1px 0 #000;cursor:pointer}
-button:active:not(:disabled){border-color:#404040 #fff #fff #404040;padding:6px 13px 4px 15px}
-button:disabled{color:#808080;text-shadow:1px 1px 0 #fff;cursor:default}
-.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:0}
-#rl,.sunk{background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;min-height:34px}
-.r{display:flex;gap:10px;align-items:center;padding:5px 8px;border-bottom:1px dotted #808080}.r b{flex:1}
-#rl p{margin:8px}
-.p{padding:3px 8px;margin:3px 0;border-left:6px solid #888;background:#fff}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-/* játék közbeni ablakok */
-#gw{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:14px;width:min(1120px,100%);align-items:start}
-.win{padding:3px}
-.wt{display:flex;justify-content:space-between;gap:8px;background:#808080;color:#c0c0c0;font-weight:bold;padding:3px 6px}
-.win.on .wt{color:#fff}.win.red.on .wt{background:#a00000}.win.blue.on .wt{background:#000080}
-.wbody{padding:8px}
-.big{font:bold 46px 'Courier New',monospace;text-align:center;background:#000;border:2px solid;border-color:#404040 #fff #fff #404040;margin-bottom:8px}
-.red .big{color:#ff3b3b}.blue .big{color:#4aa3ff}
-.m{background:#fff;border:1px solid #808080;padding:3px 6px;margin:4px 0}.m small{display:block;color:#404040;font-size:11px}
-.m.sp{border-left:5px solid #000;font-weight:bold}
-.sunk{padding:6px 8px;margin-bottom:8px;font:bold 15px 'Courier New',monospace}
-#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:8px;background:#006060;border:2px solid;border-color:#404040 #fff #fff #404040}
-.t{height:72px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;background:#f2ead3;color:#1a1a1a;border:2px solid;border-color:#fff #6b6450 #6b6450 #fff;box-shadow:2px 2px 0 #000;font:bold clamp(10px,2vw,15px) 'Courier New',monospace;text-transform:uppercase;cursor:pointer;user-select:none;word-break:break-word}
-.t:hover{background:#fff8e0}
-.vr,.vr:hover{background:#b3262c;color:#fff}.vb,.vb:hover{background:#1f4fc4;color:#fff}
-.vn,.vn:hover{background:#8f8670;color:#fff}.vx,.vx:hover{background:#000;color:#fff}
-.vr,.vb,.vn,.vx{cursor:default;border-color:#000;box-shadow:none;transform:translate(2px,2px)}
-.sr{box-shadow:inset 0 0 0 4px #b3262c,2px 2px 0 #000}.sb{box-shadow:inset 0 0 0 4px #1f4fc4,2px 2px 0 #000}
-.sn{box-shadow:inset 0 0 0 4px #8f8670,2px 2px 0 #000}.sx,.sx:hover{background:#333;color:#fff;box-shadow:inset 0 0 0 4px #000,2px 2px 0 #000}
-@media(max-width:860px){#gw{grid-template-columns:1fr 1fr}#wm{grid-column:1/3;order:3}}
-.t{position:relative}
-.mk{position:absolute;top:2px;right:3px;background:#ffd24d;color:#000;font:bold 11px Tahoma,sans-serif;border:1px solid #000;padding:0 4px;font-style:normal}
-.t.mm{outline:3px dashed #000;outline-offset:-8px}
-.sunk small{font:12px Tahoma,sans-serif}
-#end{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
-.dlg{width:min(430px,92%)}.dlg .wt{background:#000080;color:#fff}
-#eh{font:bold 34px 'Courier New',monospace;text-align:center;margin:10px 0}#ed{text-align:center;margin-bottom:10px}
-</style></head><body>
+<link rel="stylesheet" href="codenames.css">
+</head><body>
+
+<!-- ===== Menü ===== -->
 <div id="menu" class="v">
  <h1>KÓDNEVEK</h1>
  <div class="card"><h3>Becenév</h3><input id="nick" maxlength="14" placeholder="Becenév" style="width:100%"></div>
  <div class="card"><h3>Szoba hosztolása</h3>
   <div class="row"><input id="rname" maxlength="24" placeholder="Szoba neve"><button onclick="host()">Létrehozás</button></div></div>
- <div class="card"><h3>Nyilvános szobák</h3><div id="rl"></div></div>
+ <div class="card"><h3>Nyilvános szobák</h3><div id="rl" class="sunk"></div></div>
+ <div class="card"><h3>Először játszol?</h3>
+  <div class="row"><button onclick="openHelp('tut')">Útmutató</button><button onclick="openHelp('rul')">Szabályok</button></div></div>
 </div>
+
+<!-- ===== Lobby ===== -->
 <div id="lobby" class="v">
  <h1 id="lt"></h1>
- <div class="card"><div id="lme" class="sunk"></div><div id="lp" class="cols"></div>
+ <div class="card"><div id="lme" class="sunk" style="padding:6px 8px;margin-bottom:8px"></div><div id="lp" class="cols"></div>
   <div class="row"><button onclick="swap()">Csapatváltás</button>
   <button id="spybtn" onclick="spy()">Kémfőnök leszek</button>
   <button id="start" onclick="startReq()">Játék indítása</button>
+  <button onclick="openHelp('tut')">Súgó</button>
   <button onclick="leave()">Kilépés</button></div>
-  <div id="hint" style="color:#404040"></div></div>
+  <div id="hint" class="hint"></div></div>
 </div>
+
+<!-- ===== Játék ===== -->
 <div id="game" class="v">
  <div id="gw">
   <div class="win red" id="wr"><div class="wt"><span>PIROS CSAPAT</span><span id="ar"></span></div>
    <div class="wbody"><div class="big" id="nr">0</div><div id="mr"></div></div></div>
-  <div class="win" id="wm"><div class="wt" style="background:#000080;color:#fff"><span id="gt">Kódnevek</span><span id="me"></span></div>
+  <div class="win main" id="wm"><div class="wt"><span id="gt">Kódnevek</span><span id="me"></span></div>
    <div class="wbody"><div id="info" class="sunk"></div><div id="grid"></div>
     <div id="ctl" class="row"></div>
-    <div class="row"><button onclick="leave()">Kilépés</button></div></div></div>
+    <div class="row"><button onclick="openHelp('tut')">Súgó</button><button onclick="leave()">Kilépés</button></div></div></div>
   <div class="win blue" id="wbl"><div class="wt"><span>KÉK CSAPAT</span><span id="ab"></span></div>
    <div class="wbody"><div class="big" id="nb">0</div><div id="mb"></div></div></div>
  </div>
 </div>
 
-<div id="end"><div class="win dlg"><div class="wt"><span id="et"></span></div><div class="wbody"><div id="eh"></div><div id="ed"></div><div class="row" id="eb" style="justify-content:center"></div></div></div></div>
+<!-- ===== Győzelem / vereség ===== -->
+<div id="end" class="modal"><div class="win dlg"><div class="wt"><span id="et"></span></div>
+ <div class="wbody"><div id="eh"></div><div id="ed"></div><div class="row" id="eb" style="justify-content:center"></div></div></div></div>
+
+<!-- ===== Súgó ===== -->
+<div id="help" class="modal"><div class="win dlg wide"><div class="wt"><span>Súgó – Kódnevek</span></div>
+ <div class="wbody">
+  <div class="tabs"><button id="htut" onclick="openHelp('tut')">Útmutató</button><button id="hrul" onclick="openHelp('rul')">Szabályok</button></div>
+  <div id="hb" class="sunk help-body"></div>
+  <div id="hn" class="row"><button onclick="hGo(-1)">◄ Vissza</button><span id="hs"></span><button onclick="hGo(1)">Tovább ►</button></div>
+  <div class="row" style="justify-content:flex-end"><button onclick="closeHelp()">Bezár</button></div>
+ </div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// ====== ÁLLÍTSD BE: Supabase > Project Settings > API ======
+/* ============ 1. Beállítás ============ */
 const SUPABASE_URL='https://caiqxmozigmqqwzhrmfw.supabase.co';
 const SUPABASE_KEY='sb_publishable_2TDXI7icBqW4qzAq78m1dg_2pgPWLuJ';
-// ===========================================================
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ============ 2. Segédek és állapot ============ */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const me=localStorage.pid||(localStorage.pid=crypto.randomUUID());
 $('nick').value=localStorage.nick||'';
-let room,hb,pi,mp,gs,cur='',lastSig='',hideEnd=false,endSig='';
-function view(id){if(cur!=id){cur=id;lastSig=''}['menu','lobby','game'].forEach(s=>$(s).style.display=s==id?'flex':'none');if(id!='game'){$('end').style.display='none';hideEnd=false;endSig=''}}
+let room,hb,pi,mp,gs,skips=[],cur='',lastSig='',hideEnd=false,endSig='';
+function view(id){
+ if(cur!=id){cur=id;lastSig=''}
+ ['menu','lobby','game'].forEach(s=>$(s).style.display=s==id?'flex':'none');
+ if(id!='game'){$('end').style.display='none';hideEnd=false;endSig=''}
+}
 const nick=()=>{const n=$('nick').value.trim()||'Játékos'+Math.floor(Math.random()*900+100);localStorage.nick=n;return n};
 async function rpc(f,a){const {data,error}=await sb.rpc(f,a);if(error){alert(error.message);return null}return data??true}
 view('menu');
 
-// ---------- Szobalista ----------
+/* ============ 3. Szobalista, belépés, kilépés ============ */
 async function lst(){
  const {data,error}=await sb.rpc('cn_list_rooms');
- if(error){$('rl').innerHTML='<p style="color:#ff5d5d">Hiba: '+esc(error.message)+'</p>';return}
- $('rl').innerHTML=(data||[]).map(r=>`<div class=r><b>${esc(r.name)}</b><span>${r.n} játékos${r.st=='playing'?' · játékban':''}</span><button onclick="join('${r.id}')">${r.st=='playing'?'Csatlakozás':'Belépés'}</button></div>`).join('')||'<p style="color:#404040">Nincs nyilvános szoba – hosztolj egyet!</p>';
+ if(error){$('rl').innerHTML='<p style="color:#a00000">Hiba: '+esc(error.message)+'</p>';return}
+ $('rl').innerHTML=(data||[]).map(r=>`<div class="room"><b>${esc(r.name)}</b><span>${r.n} játékos${r.st=='playing'?' · játékban':''}</span><button onclick="join('${r.id}')">${r.st=='playing'?'Csatlakozás':'Belépés'}</button></div>`).join('')||'<p class="hint">Nincs nyilvános szoba – hosztolj egyet!</p>';
 }
 setInterval(()=>{if(!room)lst()},2000);lst();
 async function host(){const id=await rpc('cn_create_room',{p_name:$('rname').value||nick()+' szobája',p_host:me,p_nick:nick()});if(id)enter(id)}
@@ -114,16 +95,19 @@ async function leave(m){
  if(r)await sb.rpc('cn_leave',{p_room:r,p_player:me});
  view('menu');if(m)alert(m);lst();
 }
-// oldal újratöltése / hosszabb kihagyás után automatikus visszalépés a szobába
+// újratöltés / hosszabb kihagyás után automatikus visszalépés a szobába
 (async()=>{const id=localStorage.room;if(!id)return;
  const {error}=await sb.rpc('cn_join_room',{p_room:id,p_player:me,p_nick:nick()});
  if(error)localStorage.removeItem('room');else enter(id)})();
 
-// ---------- Állapot lekérdezése (másodpercenként) ----------
+/* ============ 4. Állapot lekérdezése (másodpercenként) ============ */
 async function poll(){
- const {data:s,error}=await sb.rpc('cn_state',{p_room:room,p_player:me});
+ const [{data:s,error},{data:sk}]=await Promise.all([
+  sb.rpc('cn_state',{p_room:room,p_player:me}),
+  sb.rpc('cn_skip_info',{p_room:room})]);
  if(!room)return;
  if(error){$('hint').textContent='Hiba: '+error.message;return}
+ skips=sk||[];
  const r=s.room;
  if(!r)return leave('A szoba megszűnt.');
  mp=s.players.find(p=>p.player_id==me);
@@ -132,13 +116,13 @@ async function poll(){
  if(r.status=='playing'&&gs){view('game');renderGame(r,s)}else{view('lobby');renderLobby(s,r)}
 }
 
-// ---------- Lobby ----------
+/* ============ 5. Lobby ============ */
 function renderLobby(s,r){
  const pl=s.players,t=[0,1].map(x=>pl.filter(p=>p.team==x)),isHost=r.host_id==me;
  $('lt').textContent=`Lobby: ${r.name} (${pl.length} játékos)`;
- const col=x=>`<div><b style="color:${x?'#0000c0':'#c00000'}">${x?'Kék':'Piros'} csapat (${t[x].length})</b>${t[x].map(p=>`<div class=p style="border-color:${x?'#3b78e7':'#d9434a'}">${p.player_id==me?`<b>${esc(p.nick)} (te)</b>`:esc(p.nick)}${p.spy?' [KÉMFŐNÖK]':''}${p.player_id==r.host_id?' [HOST]':''}${p.afk?' [AFK]':''}</div>`).join('')}</div>`;
+ const col=x=>`<div><b class="team-${x?'blue':'red'}">${x?'Kék':'Piros'} csapat (${t[x].length})</b>${t[x].map(p=>`<div class="p ${x?'blue':'red'}">${p.player_id==me?`<b>${esc(p.nick)} (te)</b>`:esc(p.nick)}${p.spy?' [KÉMFŐNÖK]':''}${p.player_id==r.host_id?' [HOST]':''}${p.afk?' [AFK]':''}</div>`).join('')}</div>`;
  $('lp').innerHTML=col(0)+col(1);
- $('lme').innerHTML=`Te vagy: <b>${esc(mp.nick)}</b> · ${mp.team?'Kék':'Piros'} csapat${mp.spy?' · kémfőnök':''}${r.host_id==me?' · host':''}`;
+ $('lme').innerHTML=`Te vagy: <b>${esc(mp.nick)}</b> · ${mp.team?'Kék':'Piros'} csapat${mp.spy?' · kémfőnök':''}${isHost?' · host':''}`;
  $('spybtn').textContent=mp.spy?'Lemondok a kémfőnökségről':'Kémfőnök leszek';
  const ok=t[0].length>=2&&t[1].length>=2;
  $('start').style.display=isHost?'':'none';$('start').disabled=!ok;
@@ -148,28 +132,33 @@ const swap=async()=>{if(await rpc('cn_set_team',{p_room:room,p_player:me,p_team:
 const spy=async()=>{if(await rpc('cn_set_spy',{p_room:room,p_player:me}))poll()};
 const startReq=async()=>{if(await rpc('cn_start',{p_room:room,p_host:me}))poll()};
 
-// ---------- Játék ----------
+/* ============ 6. Játék ============ */
 function renderGame(r,s){
  const g=gs,over=g.winner!=null,mine=mp.team==g.turn,isHost=r.host_id==me;
+ const need=Math.ceil(g.n/2),voted=skips.includes(me);
  if(!over){hideEnd=false;endSig=''}
+ if(!localStorage.cn_tut){localStorage.cn_tut=1;openHelp('tut')}   // első játéknál automatikus útmutató
  $('gt').textContent='Kódnevek – '+r.name;
  $('me').textContent=(mp.spy?'kémfőnök':'találgató')+' · '+(mp.team?'kék':'piros');
+ // csapatablakok
  [['r',0,g.red,'wr'],['b',1,g.blue,'wbl']].forEach(([k,t,n,w])=>{
   const on=g.turn==t&&!over;
   $(w).classList.toggle('on',on);$('a'+k).textContent=on?'◄ KÖRÖN':'';$('n'+k).textContent=n;
-  $('m'+k).innerHTML=s.players.filter(p=>p.team==t).map(p=>`<div class="m${p.spy?' sp':''}">${esc(p.nick)}${p.player_id==me?' (te)':''}${p.afk?' [AFK]':''}<small>${p.spy?'KÉMFŐNÖK':'találgató'}</small></div>`).join('')});
- const need=Math.ceil(g.n/2);
- $('info').innerHTML=over?`A ${g.winner?'KÉK':'PIROS'} CSAPAT NYERT!`:g.phase=='clue'?`${g.turn?'A kék':'A piros'} kémfőnök nyomot ad…`:`NYOM: <b>${esc(g.clue)}</b> – ${g.num} &nbsp;(még ${g.left} tipp)<br><small>${g.n==1?'Jelöld be a lapot, majd kattints rá újra a felfordításhoz.':`Felfordításhoz ${need} jelölés kell ugyanarra a lapra (${g.n} találgató).`}</small>`;
+  $('m'+k).innerHTML=s.players.filter(p=>p.team==t).map(p=>`<div class="m${p.spy?' sp':''}">${esc(p.nick)}${p.player_id==me?' (te)':''}${p.afk?' [AFK]':''}${on&&skips.includes(p.player_id)?' [passz]':''}<small>${p.spy?'KÉMFŐNÖK':'találgató'}</small></div>`).join('')});
+ // állapotsor
+ $('info').innerHTML=over?`A ${g.winner?'KÉK':'PIROS'} CSAPAT NYERT!`:g.phase=='clue'?`${g.turn?'A kék':'A piros'} kémfőnök nyomot ad…`:`NYOM: <b>${esc(g.clue)}</b> – ${g.num} &nbsp;(még ${g.left} tipp)<br><small>${g.n==1?'Jelöld be a lapot, majd kattints rá újra a felfordításhoz. Kör befejezése: egy gombnyomás.':`Felfordításhoz és a kör befejezéséhez is ${need} jelölés/szavazat kell (${g.n} találgató).`}</small>`;
+ // tábla
  const mk={};g.marks.forEach(m=>(mk[m.i]=mk[m.i]||[]).push(m.p));
  $('grid').innerHTML=g.words.map((w,i)=>{const c=g.col[i],m=mk[i]&&!g.rev[i]?mk[i]:null;
   return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
- const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost].join();
+ // gombok (csak változáskor épül újra, hogy a beírt nyom ne törlődjön)
+ const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted].join();
  if(sig!=lastSig){lastSig=sig;let h='';
-  if(!over&&mine&&g.phase=='clue'&&mp.spy)h=`<input id=cw maxlength=30 placeholder="Egy szavas nyom"><select id=cnum>${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}</select><button onclick="clue()">Nyom küldése</button>`;
-  else if(!over&&mine&&g.phase=='guess'&&!mp.spy)h='<button onclick="pass()">Kör befejezése</button>';
+  if(!over&&mine&&g.phase=='clue'&&mp.spy)h=`<input id="cw" maxlength="30" placeholder="Egy szavas nyom"><select id="cnum">${[1,2,3,4,5,6,7,8,9].map(n=>`<option>${n}</option>`).join('')}</select><button onclick="clue()">Nyom küldése</button>`;
+  else if(!over&&mine&&g.phase=='guess'&&!mp.spy)h=`<button onclick="pass()">Kör befejezése${g.n>1?` – szavazás ${skips.length}/${need}${voted?' ✓':''}`:''}</button>`;
   if(isHost)h+=`<button onclick="newGame()">${over?'Új játék':'Vissza a lobbiba'}</button>`;
   $('ctl').innerHTML=h}
- // győzelem / vereség képernyő
+ // győzelem / vereség
  const won=g.winner==mp.team,es=[over,hideEnd,won,isHost].join();
  $('end').style.display=over&&!hideEnd?'flex':'none';
  if(over&&es!=endSig){endSig=es;
@@ -188,4 +177,36 @@ $('grid').onclick=async e=>{
  if(g.winner!=null||g.phase!='guess'||mp.spy||mp.team!=g.turn||g.rev[i])return;
  if(await rpc('cn_guess',{p_room:room,p_player:me,p_idx:i}))poll();
 };
+
+/* ============ 7. Súgó: útmutató és szabályok ============ */
+const MINI='<div class="mini">'+[...'rbnrbnxrbrbnrbnrbrnbnrbrn'].map(c=>`<i class="c-${c}"></i>`).join('')+'</div>';
+const STEPS=[
+ ['Mi a cél?',`<p>Két csapat játszik: <b class="team-red">piros</b> és <b class="team-blue">kék</b>. A táblán 25 szó van, mindegyik mögött titkos szín.</p><p>Az nyer, aki előbb megtalálja <b>az összes saját színű lapját</b>.</p>`],
+ ['A kártyák',`${MINI}<ul><li><b>9</b> lapja van a kezdő csapatnak, <b>8</b> a másiknak</li><li><b>7 semleges</b> lap</li><li><b>1 fekete (☠) lap</b>: aki felfordítja, azonnal veszít</li></ul>`],
+ ['Szerepek',`<p><b>Kémfőnök</b> (csapatonként egy): látja a lapok színét és nyomot ad. Tippelni nem tud.</p><p><b>Találgatók</b> (a csapat többi tagja): nem látják a színeket, a nyom alapján keresik a saját lapjaikat.</p>`],
+ ['Nyomadás',`<p>A kémfőnök <b>egy szavas nyomot</b> és egy <b>számot</b> ad. A szám azt mutatja, hány lapra gondol a nyommal.</p><p>A nyom nem lehet a táblán lévő szó. A csapatnak <b>szám + 1</b> tippje van.</p>`],
+ ['Tippelés: jelölés',`<p>Kattints egy lapra: ezzel <b>jelölöd</b>, mit akarsz felfordítani (sárga szám a lap sarkán, szaggatott keret a te jelölésed körül).</p><ul><li><b>Egy találgató</b> esetén először bejelölöd, a <b>második kattintásra</b> fordul fel.</li><li><b>Több találgató</b> esetén a csapat <b>felének</b> (felfelé kerekítve) ugyanarra a lapra kell jelölnie. Újabb kattintással visszavonod a jelölésed.</li></ul>`],
+ ['Felfordítás után',`<ul><li><b>Saját színű lap:</b> mehet tovább a tippelés</li><li><b>Semleges lap:</b> vége a körnek</li><li><b>Ellenfél lapja:</b> vége a körnek, és a másik csapatnak segítettetek</li><li><b>Fekete lap (☠):</b> azonnali vereség</li></ul>`],
+ ['Kör befejezése',`<p>Ha nem akartok tovább tippelni, a <b>Kör befejezése</b> gombbal lezárhatjátok a kört.</p><p>Több találgatónál ez is <b>szavazás</b>: a csapat felének (felfelé kerekítve) meg kell nyomnia. Újra megnyomva visszavonod a szavazatod.</p>`],
+ ['Nyerés és vesztés',`<p>Nyer az a csapat, amelyik elsőként felfordítja az összes saját lapját, vagy amelynek az ellenfele a fekete lapot fordítja fel.</p><p>Ha véletlenül AFK-zol, nem esel ki: <b>20 perc</b> után kerülsz ki a szobából, de utána is visszaléphetsz a szobalistából.</p>`]];
+const roleStep=()=>mp?(mp.spy
+ ?['A te szereped: kémfőnök',`<p>Te látod a színeket (színes keret a lapokon). Ha a csapatod jön, írj be egy nyomot és egy számot, majd küldd el.</p><p>Vigyázz a fekete lapra: olyan nyomot adj, ami nem vezet oda!</p>`]
+ :['A te szereped: találgató',`<p>Várd meg a nyomot, majd kattints arra a lapra, amire gondolsz. Beszéljétek meg a csapattal, melyik lapot jelöljétek.</p><p>Ha nem akartok tovább tippelni, nyomjátok meg a Kör befejezése gombot.</p>`])
+ :['Jó játékot!','<p>Csatlakozz egy szobához vagy hosztolj egyet, és a játék közben a Súgó gombbal bármikor visszatérhetsz ide.</p>'];
+const RULES=`<h4>Játékosok</h4><ul><li>Bármennyi játékos csatlakozhat, akár már elindult játékhoz is.</li><li>Indításhoz mindkét csapatban legalább 2 játékos kell.</li><li>Egy szobában nem lehet két azonos nevű játékos.</li><li>Csapatonként egy kémfőnök van. A lobbyban a gomb újabb megnyomásával lemondhatsz róla; ha nincs jelentkező, a rendszer sorsol.</li></ul>
+<h4>Lapok</h4><ul><li>25 lap: 9 + 8 csapatlap (a kezdőé a 9), 7 semleges, 1 fekete.</li></ul>
+<h4>Egy kör</h4><ol><li>A kémfőnök ad egy egyszavas nyomot és egy számot (nem lehet a táblán lévő szó).</li><li>A találgatók jelölnek, majd felfordítanak: egy találgatónál két kattintás, többnél a csapat felének (felfelé kerekítve) ugyanarra a lapra kell jelölnie.</li><li>A kör véget ér, ha rossz (semleges vagy ellenfél) lapot fordítanak fel, elfogynak a tippek (szám + 1), vagy a csapat felének szavazata alapján kihagyják.</li></ol>
+<h4>Győzelem</h4><ul><li>Az nyer, aki elsőként felfordítja az összes saját lapját.</li><li>A fekete lapot felfordító csapat azonnal veszít.</li></ul>
+<h4>AFK és kilépés</h4><ul><li>Inaktivitás miatt csak 20 perc után kerülsz ki a szobából, és utána is visszaléphetsz.</li><li>Ha a host kilép, a szoba új hostot kap.</li></ul>`;
+let hTab='tut',hStep=0;
+function openHelp(tab){if(tab!=hTab||$('help').style.display!='flex')hStep=0;hTab=tab;$('help').style.display='flex';renderHelp()}
+function closeHelp(){$('help').style.display='none'}
+function hGo(d){hStep=Math.max(0,Math.min(STEPS.length,hStep+d));renderHelp()}
+function renderHelp(){
+ $('htut').className=hTab=='tut'?'on':'';$('hrul').className=hTab=='rul'?'on':'';
+ $('hn').style.display=hTab=='tut'?'flex':'none';
+ if(hTab=='rul'){$('hb').innerHTML=RULES;return}
+ const all=[...STEPS,roleStep()],[t,h]=all[hStep];
+ $('hb').innerHTML=`<h5>${t}</h5>${h}`;$('hs').textContent=`${hStep+1} / ${all.length}`;
+}
 </script></body></html>
