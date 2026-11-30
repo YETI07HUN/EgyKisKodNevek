@@ -1,0 +1,108 @@
+/* ============================================================
+   Kódnevek – Windows 95 stílus
+   1 Változók · 2 Alap · 3 Ablakok · 4 Gombok és mezők
+   5 Menü és lobby · 6 Játék: csapatablakok · 7 Tábla
+   8 Felugró ablakok (vége, súgó) · 9 Mobil
+   ============================================================ */
+
+/* 1 ---------- Változók ---------- */
+:root{
+  --desk:#008080; --face:#c0c0c0; --hi:#fff; --dark:#404040; --mid:#808080; --ink:#000;
+  --title:#000080;
+  --red:#b3262c;  --red-dark:#a00000;  --red-text:#c00000;
+  --blue:#1f4fc4; --blue-dark:#000080; --blue-text:#0000c0;
+  --neutral:#8f8670; --paper:#f2ead3; --table:#006060;
+  --mono:'Courier New',monospace; --sans:Tahoma,Verdana,sans-serif;
+}
+
+/* 2 ---------- Alap ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:13px var(--sans)}
+h1{margin:4px 0;color:#fff;font:bold 36px var(--mono);letter-spacing:4px;text-shadow:3px 3px 0 #000}
+.v{display:none;flex-direction:column;align-items:center;gap:14px;padding:18px;min-height:100vh}
+.hint{color:var(--dark)}
+.team-red{color:var(--red-text)} .team-blue{color:var(--blue-text)}
+
+/* 3 ---------- Ablakok ---------- */
+.card,.win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);box-shadow:2px 2px 0 #000}
+.card{padding:10px;width:min(760px,100%)}
+.card h3{background:var(--title);color:#fff;margin:-10px -10px 10px;padding:3px 8px;font-size:13px}
+.win{padding:3px}
+.wt{display:flex;justify-content:space-between;gap:8px;background:var(--mid);color:var(--face);font-weight:bold;padding:3px 6px}
+.win.on .wt{color:#fff}
+.win.red.on .wt{background:var(--red-dark)}
+.win.blue.on .wt{background:var(--blue-dark)}
+.win.main .wt,.dlg .wt{background:var(--title);color:#fff}
+.wbody{padding:8px}
+.sunk{background:#fff;border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+
+/* 4 ---------- Gombok és mezők ---------- */
+input,select{font:inherit;padding:4px 6px;background:#fff;color:var(--ink);border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark);border-radius:0}
+button{font:inherit;padding:5px 14px;background:var(--face);color:var(--ink);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);border-radius:0;box-shadow:1px 1px 0 #000;cursor:pointer}
+button:active:not(:disabled),button.on{border-color:var(--dark) var(--hi) var(--hi) var(--dark);padding:6px 13px 4px 15px}
+button:disabled{color:var(--mid);text-shadow:1px 1px 0 #fff;cursor:default}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:0}
+
+/* 5 ---------- Menü és lobby ---------- */
+#rl{min-height:34px}
+#rl p{margin:8px}
+.room{display:flex;gap:10px;align-items:center;padding:5px 8px;border-bottom:1px dotted var(--mid)}
+.room b{flex:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{padding:3px 8px;margin:3px 0;border-left:6px solid #888;background:#fff}
+.p.red{border-color:var(--red)} .p.blue{border-color:var(--blue)}
+
+/* 6 ---------- Játék: csapatablakok ---------- */
+#gw{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:14px;width:min(1120px,100%);align-items:start}
+.big{font:bold 46px var(--mono);text-align:center;background:#000;margin-bottom:8px;border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+.red .big{color:#ff3b3b} .blue .big{color:#4aa3ff}
+.m{background:#fff;border:1px solid var(--mid);padding:3px 6px;margin:4px 0}
+.m small{display:block;color:var(--dark);font-size:11px}
+.m.sp{border-left:5px solid #000;font-weight:bold}
+#info{padding:6px 8px;margin-bottom:8px;font:bold 15px var(--mono)}
+#info small{font:12px var(--sans)}
+
+/* 7 ---------- Tábla ---------- */
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:8px;background:var(--table);border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+.t{position:relative;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;
+   background:var(--paper);color:#1a1a1a;border:2px solid;border-color:var(--hi) #6b6450 #6b6450 var(--hi);box-shadow:2px 2px 0 #000;
+   font:bold clamp(10px,2vw,15px) var(--mono);text-transform:uppercase;cursor:pointer;user-select:none;word-break:break-word}
+.t:hover{background:#fff8e0}
+/* felfordított lapok (v = visible) */
+.vr,.vr:hover{background:var(--red);color:#fff}
+.vb,.vb:hover{background:var(--blue);color:#fff}
+.vn,.vn:hover{background:var(--neutral);color:#fff}
+.vx,.vx:hover{background:#000;color:#fff}
+.vr,.vb,.vn,.vx{cursor:default;border-color:#000;box-shadow:none;transform:translate(2px,2px)}
+/* kémfőnök nézete (s = spy) */
+.sr{box-shadow:inset 0 0 0 4px var(--red),2px 2px 0 #000}
+.sb{box-shadow:inset 0 0 0 4px var(--blue),2px 2px 0 #000}
+.sn{box-shadow:inset 0 0 0 4px var(--neutral),2px 2px 0 #000}
+.sx,.sx:hover{background:#333;color:#fff;box-shadow:inset 0 0 0 4px #000,2px 2px 0 #000}
+/* jelölések */
+.mk{position:absolute;top:2px;right:3px;background:#ffd24d;color:#000;font:bold 11px var(--sans);border:1px solid #000;padding:0 4px;font-style:normal}
+.t.mm{outline:3px dashed #000;outline-offset:-8px}
+
+/* 8 ---------- Felugró ablakok ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
+#help{z-index:10}
+.dlg{width:min(430px,92%)}
+.dlg.wide{width:min(580px,94%)}
+#eh{font:bold 34px var(--mono);text-align:center;margin:10px 0}
+#ed{text-align:center;margin-bottom:10px}
+.tabs{display:flex;gap:4px;margin-bottom:6px}
+.help-body{height:min(52vh,380px);overflow:auto;padding:10px;line-height:1.45}
+.help-body h4{margin:12px 0 4px;background:var(--title);color:#fff;padding:2px 6px}
+.help-body h5{margin:0 0 8px;font:bold 16px var(--mono)}
+.help-body ul,.help-body ol{margin:6px 0;padding-left:20px}
+.mini{display:grid;grid-template-columns:repeat(5,28px);gap:3px;margin:8px 0}
+.mini i{display:block;height:18px;border:1px solid #000}
+.c-r{background:var(--red)} .c-b{background:var(--blue)} .c-n{background:var(--neutral)} .c-x{background:#000}
+#hs{flex:1;text-align:center;color:var(--dark)}
+
+/* 9 ---------- Mobil ---------- */
+@media(max-width:860px){
+  #gw{grid-template-columns:1fr 1fr}
+  #wm{grid-column:1/3;order:3}
+}
