@@ -66,7 +66,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const me=localStorage.pid||(localStorage.pid=crypto.randomUUID());
 $('nick').value=localStorage.nick||'';
-let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='',lastSig='',hideEnd=false,endSig='';
+let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='',lastSig='',hideEnd=false,endSig='',lastS=null,lastR=null,busy=0,seq=0,pendingFlip=-1;
 function view(id){
  if(cur!=id){cur=id;lastSig=''}
  ['menu','lobby','game'].forEach(s=>$(s).style.display=s==id?'flex':'none');
@@ -88,7 +88,7 @@ async function join(id){if(await rpc('cn_join_room',{p_room:id,p_player:me,p_nic
 function enter(id){
  room=id;localStorage.room=id;hideEnd=false;view('lobby');
  hb=setInterval(()=>sb.rpc('cn_heartbeat',{p_room:room,p_player:me}).then(()=>{}),5000);
- pi=setInterval(poll,1000);poll();
+ pi=setInterval(poll,800);poll();
 }
 async function leave(m){
  const r=room;room=null;localStorage.removeItem('room');clearInterval(hb);clearInterval(pi);
@@ -102,19 +102,35 @@ async function leave(m){
 
 /* ============ 4. Állapot lekérdezése (másodpercenként) ============ */
 async function poll(){
+ const my=seq;   // ha közben saját művelet történt, ez a (régi) válasz eldobódik
  const [{data:s,error},{data:sk}]=await Promise.all([
   sb.rpc('cn_state',{p_room:room,p_player:me}),
   sb.rpc('cn_vote_info',{p_room:room})]);
- if(!room)return;
+ if(!room||my!=seq||busy>0)return;
  if(error){$('hint').textContent='Hiba: '+error.message;return}
  vote=sk||vote;skips=vote.skips;
  const r=s.room;
  if(!r)return leave('A szoba megszűnt.');
  mp=s.players.find(p=>p.player_id==me);
  if(!mp){const {error:e}=await sb.rpc('cn_join_room',{p_room:room,p_player:me,p_nick:nick()});if(e)leave(e.message);return}
- gs=s.game;
+ gs=s.game;lastS=s;lastR=r;pendingFlip=-1;
  if(r.status=='playing'&&gs){view('game');renderGame(r,s)}else{view('lobby');renderLobby(s,r)}
 }
+
+/* ---- Gyors (optimista) saját műveletek ----
+   A saját kattintásod azonnal látszik; a szerver válasza utána pontosítja (hiba esetén visszaáll). */
+function rerender(){if(!lastR||!lastS)return;if(lastR.status=='playing'&&gs)renderGame(lastR,lastS);else renderLobby(lastS,lastR)}
+async function act(f,a,opt,after){
+ seq++;busy++;
+ if(opt){opt();rerender()}
+ const {error}=await sb.rpc(f,a);
+ busy--;
+ if(error)alert(error.message);
+ await poll();
+ if(error&&after)after();
+}
+const recalcReady=()=>{const c={};vote.marks.forEach(m=>c[m.i]=(c[m.i]||0)+1);vote.ready=Object.keys(c).filter(i=>c[i]>=vote.need).map(Number)};
+const endTurnLocal=()=>{gs.turn=1-gs.turn;gs.phase='clue';gs.clue=null;gs.num=null;gs.left=0;vote.marks=[];vote.ready=[];vote.skips=[];skips=vote.skips};
 
 /* ============ 5. Lobby ============ */
 function renderLobby(s,r){
@@ -125,12 +141,12 @@ function renderLobby(s,r){
  $('lme').innerHTML=`Te vagy: <b>${esc(mp.nick)}</b> · ${mp.team?'Kék':'Piros'} csapat${mp.spy?' · kémfőnök':''}${isHost?' · host':''}`;
  $('spybtn').textContent=mp.spy?'Lemondok a kémfőnökségről':'Kémfőnök leszek';
  const ok=t[0].length>=2&&t[1].length>=2;
- $('start').style.display=isHost?'':'none';$('start').disabled=!ok;
+ $('start').style.display=isHost?'':'none';$('start').disabled=!ok;$('start').textContent='Játék indítása';
  $('hint').textContent=isHost?(ok?'Indulhat! Ha egy csapatnak nincs kémfőnöke, a rendszer sorsol.':'Mindkét csapatban legalább 2 játékos kell.'):'Várakozás a host indítására…';
 }
-const swap=async()=>{if(await rpc('cn_set_team',{p_room:room,p_player:me,p_team:1-mp.team}))poll()};
-const spy=async()=>{if(await rpc('cn_set_spy',{p_room:room,p_player:me}))poll()};
-const startReq=async()=>{if(await rpc('cn_start',{p_room:room,p_host:me}))poll()};
+const swap=()=>act('cn_set_team',{p_room:room,p_player:me,p_team:1-mp.team},()=>{mp.team=1-mp.team;mp.spy=false});
+const spy=()=>act('cn_set_spy',{p_room:room,p_player:me},()=>{const was=mp.spy;lastS.players.forEach(p=>{if(p.team==mp.team)p.spy=false});mp.spy=!was});
+const startReq=async()=>{$('start').disabled=true;$('start').textContent='Indítás…';if(await rpc('cn_start',{p_room:room,p_host:me}))poll();else poll()};
 
 /* ============ 6. Játék ============ */
 function renderGame(r,s){
@@ -150,7 +166,7 @@ function renderGame(r,s){
  // tábla
  const mk={},rd=new Set(vote.ready);vote.marks.forEach(m=>(mk[m.i]=mk[m.i]||[]).push(m.p));
  $('grid').innerHTML=g.words.map((w,i)=>{const c=g.col[i],m=mk[i]&&!g.rev[i]?mk[i]:null;
-  return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}${m&&rd.has(i)?' rd':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
+  return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}${m&&rd.has(i)?' rd':''}${w.length>14?' lg':''}${i==pendingFlip?' pf':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
  // gombok (csak változáskor épül újra, hogy a beírt nyom ne törlődjön)
  const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted,myMarks].join();
  if(sig!=lastSig){lastSig=sig;let h='';
@@ -169,14 +185,32 @@ function renderGame(r,s){
   $('eb').innerHTML='<button onclick="hideEnd=true;poll()">Tábla megtekintése</button>'+(isHost?'<button onclick="newGame()">Új játék</button>':'')+'<button onclick="leave()">Kilépés</button>';
  }
 }
-async function clue(){const w=$('cw').value.trim();if(w&&await rpc('cn_clue',{p_room:room,p_player:me,p_word:w,p_num:+$('cnum').value}))poll()}
-const pass=async()=>{if(await rpc('cn_pass',{p_room:room,p_player:me}))poll()};
-const clearMarks=async()=>{if(await rpc('cn_clear_marks',{p_room:room,p_player:me}))poll()};
+function clue(){
+ const w=$('cw').value.trim(),num=+$('cnum').value,g=gs;
+ if(!w||!g||g.phase!='clue'||!mp.spy||mp.team!=g.turn)return;
+ if(g.words.some(x=>x.toLowerCase()==w.toLowerCase())){alert('A nyom nem lehet a táblán lévő szó');return}
+ act('cn_clue',{p_room:room,p_player:me,p_word:w,p_num:num},
+  ()=>{g.phase='guess';g.clue=w;g.num=num;g.left=num+1;vote.marks=[];vote.ready=[]},   // azonnal "elküldve"
+  ()=>{const el=$('cw');if(el)el.value=w});                                              // hiba esetén visszakapod a nyomot
+}
+function pass(){
+ const g=gs;if(!g||g.phase!='guess'||mp.spy||mp.team!=g.turn)return;
+ act('cn_pass',{p_room:room,p_player:me},()=>{
+  if(vote.n<=1){endTurnLocal();return}
+  vote.skips=skips.includes(me)?skips.filter(x=>x!=me):[...skips,me];skips=vote.skips;
+  if(skips.length>=vote.need)endTurnLocal();
+ });
+}
+const clearMarks=()=>act('cn_clear_marks',{p_room:room,p_player:me},()=>{vote.marks=vote.marks.filter(m=>m.p!=me);recalcReady()});
 const newGame=async()=>{if(await rpc('cn_end',{p_room:room,p_host:me}))poll()};
-$('grid').onclick=async e=>{
+$('grid').onclick=e=>{
  const t=e.target.closest('.t');if(!t||!gs)return;const g=gs,i=+t.dataset.i;
- if(g.winner!=null||g.phase!='guess'||mp.spy||mp.team!=g.turn||g.rev[i])return;
- if(await rpc('cn_guess',{p_room:room,p_player:me,p_idx:i}))poll();
+ if(g.winner!=null||g.phase!='guess'||mp.spy||mp.team!=g.turn||g.rev[i]||pendingFlip>=0)return;
+ const mine=vote.marks.some(m=>m.p==me&&m.i==i),cnt=vote.marks.filter(m=>m.i==i).length;
+ act('cn_guess',{p_room:room,p_player:me,p_idx:i},()=>{
+  if(mine&&cnt>=vote.need)pendingFlip=i;   // felfordítás: a szín a szervertől jön, addig "nyomódik be"
+  else{vote.marks=mine?vote.marks.filter(m=>!(m.p==me&&m.i==i)):[...vote.marks,{i,p:me}];recalcReady()}
+ });
 };
 
 /* ============ 7. Súgó: útmutató és szabályok ============ */
