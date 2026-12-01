@@ -113,3 +113,6 @@ button:disabled{color:var(--mid);text-shadow:1px 1px 0 #fff;cursor:default}
 
 /* hosszú szavak a kártyán */
 .t.lg{font-size:clamp(8px,1.4vw,11px)}
+
+/* felfordítás folyamatban (a szerver válaszára vár) */
+.t.pf{opacity:.55;transform:translate(2px,2px);box-shadow:none}
