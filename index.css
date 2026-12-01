@@ -67,7 +67,7 @@ button:disabled{color:var(--mid);text-shadow:1px 1px 0 #fff;cursor:default}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:8px;background:var(--table);border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
 .t{position:relative;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;
    background:var(--paper);color:#1a1a1a;border:2px solid;border-color:var(--hi) #6b6450 #6b6450 var(--hi);box-shadow:2px 2px 0 #000;
-   font:bold clamp(10px,2vw,15px) var(--mono);text-transform:uppercase;cursor:pointer;user-select:none;word-break:break-word}
+   font:bold clamp(10px,2vw,15px) var(--mono);cursor:pointer;user-select:none;word-break:break-word}
 .t:hover{background:#fff8e0}
 /* felfordított lapok (v = visible) */
 .vr,.vr:hover{background:var(--red);color:#fff}
@@ -110,3 +110,6 @@ button:disabled{color:var(--mid);text-shadow:1px 1px 0 #fff;cursor:default}
 /* zöld keret: elég szavazat gyűlt, jöhet a megerősítő kattintás */
 .t.rd{outline:3px solid #00a000;outline-offset:-8px}
 .rd .mk{background:#5dff8a}
+
+/* hosszú szavak a kártyán */
+.t.lg{font-size:clamp(8px,1.4vw,11px)}
