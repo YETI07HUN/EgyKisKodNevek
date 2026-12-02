@@ -1,210 +1,185 @@
--- Supabase > SQL Editor > New query > ide másold be > Run   (RLS-sel)
--- Újdonságok: angol szólista, egyedi szavak (magyar/angol külön), loadoutok jelszóval, szoba-nyelv.
--- Figyelem: lecseréli a cn_create_room, cn_list_rooms, cn_start és cn_vote_info függvényeket.
+/* ============================================================
+   Kódnevek – Windows 95 stílus
+   1 Változók · 2 Alap · 3 Ablakok · 4 Gombok és mezők
+   5 Menü és lobby · 6 Játék: csapatablakok · 7 Tábla
+   8 Felugró ablakok (vége, súgó) · 9 Mobil
+   ============================================================ */
 
-create extension if not exists pgcrypto with schema extensions;
+/* 1 ---------- Változók ---------- */
+:root{
+  --desk:#008080; --face:#c0c0c0; --hi:#fff; --dark:#404040; --mid:#808080; --ink:#000;
+  --title:#000080;
+  --red:#b3262c;  --red-dark:#a00000;  --red-text:#c00000;
+  --blue:#1f4fc4; --blue-dark:#000080; --blue-text:#0000c0;
+  --neutral:#8f8670; --paper:#f2ead3; --table:#006060;
+  --mono:'Courier New',monospace; --sans:Tahoma,Verdana,sans-serif;
+}
 
--- 1) Táblák ---------------------------------------------------------------------------
-create table if not exists cn_words_en(word text primary key);            -- eredeti angol szavak
-create table if not exists cn_custom_words(                                -- egyedi szavak (külön a mintaszavaktól)
-  id bigint generated always as identity primary key,
-  lang text not null check (lang in ('hu','en')),
-  word text not null check (char_length(word) between 1 and 40),
-  created_at timestamptz not null default now()
-);
-create unique index if not exists cn_custom_words_uq on cn_custom_words(lang, lower(word));
-create table if not exists cn_loadouts(
-  id uuid primary key default gen_random_uuid(),
-  lang text not null check (lang in ('hu','en')),
-  name text not null check (char_length(name) between 1 and 30),
-  use_default boolean not null default true,                               -- az eredeti szavak is benne vannak-e
-  pw_hash text not null,                                                   -- a jelszó titkosítva (bcrypt)
-  created_at timestamptz not null default now()
-);
-create table if not exists cn_loadout_words(
-  loadout_id uuid not null references cn_loadouts(id) on delete cascade,
-  word_id bigint not null references cn_custom_words(id) on delete cascade,
-  primary key (loadout_id, word_id)
-);
-alter table cn_rooms add column if not exists lang text not null default 'hu' check (lang in ('hu','en'));
-alter table cn_rooms add column if not exists loadout_id uuid references cn_loadouts(id) on delete set null;
-alter table cn_words_en enable row level security;
-alter table cn_custom_words enable row level security;
-alter table cn_loadouts enable row level security;
-alter table cn_loadout_words enable row level security;
+/* 2 ---------- Alap ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:13px var(--sans)}
+h1{margin:4px 0;color:#fff;font:bold 36px var(--mono);letter-spacing:4px;text-shadow:3px 3px 0 #000}
+.v{display:none;flex-direction:column;align-items:center;gap:14px;padding:18px;min-height:100vh}
+.hint{color:var(--dark)}
+.team-red{color:var(--red-text)} .team-blue{color:var(--blue-text)}
 
--- 2) Angol eredeti szavak -----------------------------------------------------------------
-insert into cn_words_en(word)
-select unnest(string_to_array($w$dog|cat|horse|cow|pig|sheep|goat|chicken|rooster|duck|goose|turkey|rabbit|hamster|parrot|canary|pigeon|sparrow|raven|crow|falcon|eagle|owl|stork|swan|flamingo|penguin|ostrich|peacock|pelican|hummingbird|woodpecker|swallow|cuckoo|bear|wolf|fox|deer|moose|boar|badger|weasel|otter|beaver|squirrel|hedgehog|bat|rat|mouse|lion|tiger|leopard|cheetah|jaguar|panther|hyena|elephant|rhino|hippo|giraffe|zebra|camel|kangaroo|koala|panda|gorilla|chimpanzee|monkey|dolphin|whale|shark|stingray|octopus|squid|lobster|crab|jellyfish|starfish|turtle|crocodile|snake|lizard|chameleon|frog|toad|butterfly|bee|wasp|mosquito|fly|ant|grasshopper|ladybug|spider|scorpion|snail|worm|trout|salmon|tuna|herring|seal|walrus|llama|donkey|buffalo|bison|antelope|lynx|sloth|armadillo|platypus|dragonfly|beetle|moth|cricket|eel|goldfish|seahorse|puppy|kitten|lamb|calf|foal|bread|toast|bagel|croissant|muffin|pancake|waffle|cake|cookie|brownie|pie|donut|candy|chocolate|lollipop|honey|jam|butter|cheese|yogurt|cream|egg|bacon|ham|sausage|salami|burger|hot dog|pizza|pasta|noodle|rice|soup|stew|salad|sandwich|taco|burrito|sushi|curry|fries|popcorn|pretzel|cracker|cereal|oatmeal|tomato|cucumber|pepper|onion|garlic|carrot|potato|corn|pea|bean|cabbage|broccoli|cauliflower|spinach|lettuce|mushroom|pumpkin|apple|pear|peach|plum|cherry|strawberry|raspberry|blueberry|grape|banana|lemon|lime|orange|pineapple|watermelon|melon|mango|kiwi|coconut|avocado|peanut|almond|walnut|coffee|tea|cocoa|juice|milk|soda|lemonade|wine|beer|champagne|whiskey|vinegar|salt|sugar|flour|oil|ketchup|mustard|mayonnaise|syrup|jelly|ice cream|cupcake|sundae|caramel|smoothie|marshmallow|table|chair|bed|couch|shelf|closet|lamp|mirror|curtain|carpet|pillow|blanket|sheet|door|window|handle|lock|key|bell|clock|watch|alarm|calendar|television|remote|radio|speaker|headphones|microphone|camera|phone|laptop|keyboard|monitor|printer|charger|cable|battery|lightbulb|socket|washer|vacuum|iron|hairdryer|fridge|microwave|toaster|kettle|pan|pot|plate|glass|cup|mug|fork|spoon|knife|tray|bottle|jar|box|bag|backpack|wallet|umbrella|glasses|ring|necklace|bracelet|earring|hat|cap|scarf|glove|shoe|boot|sock|pants|jeans|skirt|dress|coat|jacket|sweater|shirt|tie|belt|swimsuit|pajamas|lipstick|perfume|soap|toothbrush|towel|comb|scissors|pencil|pen|eraser|ruler|notebook|textbook|chalk|glue|hammer|screw|nail|saw|drill|ladder|rope|broom|bucket|shovel|flashlight|match|candle|coin|banknote|stamp|letter|postcard|map|compass|telescope|microscope|thermometer|scale|ball|doll|teddy bear|dice|balloon|gift|crown|throne|dagger|helmet|armor|shield|sword|arrow|bow|spear|cannon|anchor|flag|trophy|medal|ribbon|diary|mask|wig|tiara|handbag|sunglasses|lantern|suitcase|sofa|vase|basket|blender|drum|snow|rain|cloud|lightning|thunder|rainbow|fog|wind|storm|ice|sunshine|sun|moon|star|planet|comet|galaxy|space|earth|fire|air|river|stream|lake|sea|ocean|waterfall|rock|cave|mountain|valley|desert|jungle|meadow|forest|island|coast|sand|beach|wave|volcano|earthquake|flood|tornado|tree|flower|rose|tulip|sunflower|root|branch|oak|pine|bush|grass|moss|stone|leaf|spring|summer|autumn|winter|dawn|sunset|night|swamp|glacier|canyon|cliff|reef|pond|hill|field|orchard|school|hospital|church|castle|palace|prison|bank|museum|library|theater|cinema|stadium|airport|station|harbor|bridge|tunnel|highway|tower|skyscraper|farm|factory|office|market|mall|hotel|restaurant|cafe|bakery|pharmacy|supermarket|zoo|circus|park|garden|playground|cemetery|temple|pyramid|lighthouse|windmill|barn|cottage|cabin|tent|attic|basement|balcony|elevator|staircase|kitchen|bathroom|bedroom|garage|courtroom|laboratory|embassy|fortress|arena|aquarium|observatory|America|Canada|Mexico|Brazil|Argentina|Peru|Egypt|Africa|Kenya|India|China|Japan|Korea|Thailand|Russia|Poland|Germany|France|Spain|Italy|Greece|England|Scotland|Ireland|Sweden|Norway|Finland|Iceland|Australia|Antarctica|Hawaii|Paris|London|Rome|Berlin|Vienna|Prague|Madrid|Moscow|Tokyo|Beijing|Sydney|Dubai|Venice|Athens|Cairo|New York|Las Vegas|Hollywood|Texas|California|Alaska|Amazon|Sahara|Everest|Alps|Himalayas|Niagara|Atlantis|Transylvania|Budapest|Eiffel Tower|Big Ben|Statue of Liberty|Great Wall|Colosseum|Stonehenge|White House|Buckingham Palace|teacher|student|doctor|nurse|dentist|pilot|driver|sailor|soldier|police officer|firefighter|baker|chef|waiter|barber|farmer|miner|hunter|fisherman|carpenter|plumber|electrician|mechanic|engineer|scientist|programmer|hacker|artist|painter|sculptor|writer|poet|actor|singer|dancer|musician|conductor|coach|referee|judge|lawyer|detective|spy|thief|pirate|ninja|samurai|knight|king|queen|prince|princess|emperor|wizard|witch|fairy|giant|dwarf|elf|ghost|vampire|zombie|werewolf|mermaid|dragon|unicorn|phoenix|centaur|clown|magician|astronaut|cowboy|nun|monk|tourist|president|mayor|secretary|cashier|janitor|babysitter|model|ballerina|gardener|florist|internet|wifi|server|database|code|bug|program|website|browser|password|file|folder|virus|network|router|processor|memory|pixel|cursor|icon|menu|button|robot|algorithm|email|app|screen|laser|satellite|drone|rocket|hologram|emoji|meme|hashtag|podcast|avatar|joystick|console|arcade|selfie|influencer|streaming|soccer|basketball|baseball|football|volleyball|tennis|golf|hockey|rugby|swimming|running|jumping|boxing|wrestling|judo|karate|fencing|archery|rowing|sailing|skiing|skating|surfing|cycling|marathon|Olympics|goal|penalty|champion|record|chess|poker|bingo|domino|puzzle|cards|checkers|Tetris|Monopoly|Lego|Jenga|Frisbee|yoga|ballet|gymnastics|bowling|darts|billiards|skateboard|trampoline|cheerleader|pilates|guitar|piano|violin|trumpet|flute|harp|organ|saxophone|accordion|concert|orchestra|song|melody|rhythm|chorus|opera|painting|sculpture|drawing|novel|poem|fairy tale|movie|series|cartoon|anime|comic|puppet|costume|festival|disco|rap|pop|jazz|blues|karaoke|musical|gallery|photograph|poster|glitter|confetti|train|bus|tram|subway|taxi|airplane|helicopter|ship|ferry|boat|canoe|raft|bicycle|motorcycle|scooter|truck|tractor|ambulance|car|railway|crossing|traffic light|gas station|parking|rail|wheel|steering wheel|Ferrari|Tesla|Lamborghini|Mercedes|Toyota|Volkswagen|limousine|sailboat|submarine|parachute|cable car|hot air balloon|math|history|physics|chemistry|biology|geography|grammar|exam|homework|diploma|graduation|holiday|birthday|Christmas|Easter|Halloween|wedding|funeral|party|date|love|friendship|family|mother|father|grandmother|grandfather|sister|brother|friend|enemy|boss|neighbor|guest|stranger|hero|villain|dream|nightmare|secret|mystery|adventure|journey|freedom|war|peace|army|weapon|treasure|gold|silver|bronze|diamond|ruby|emerald|pearl|crystal|magic|wand|spell|potion|time|silence|noise|darkness|light|shadow|red|blue|green|yellow|black|white|gray|brown|purple|pink|number|zero|million|money|shop|hug|kiss|smile|tear|laugh|gossip|crush|romance|diet|fashion|makeup|spa|shopping|sleepover|sparkle|heart|angel|devil|heaven|hell|paradise|universe|century|midnight|morning|weekend|Mario|Luigi|Princess Peach|Bowser|Yoshi|Link|Zelda|Pikachu|Charizard|Sonic|Pac-Man|Kratos|Steve|Creeper|Lara Croft|Master Chief|Geralt|Sephiroth|Crash Bandicoot|Kirby|Donkey Kong|Samus|Sans|Tom Nook|Isabelle|Eevee|Jigglypuff|Snorlax|Mewtwo|Shrek|Fiona|Simba|Mufasa|Scar|Nala|Timon|Pumbaa|Elsa|Anna|Olaf|Aladdin|Genie|Jasmine|Mulan|Cinderella|Snow White|Sleeping Beauty|Rapunzel|Ariel|Belle|Moana|Pocahontas|Winnie the Pooh|Piglet|Eeyore|Tigger|Woody|Buzz Lightyear|Nemo|Dory|Wall-E|Lightning McQueen|Mater|Sulley|Mike Wazowski|Gru|Minion|Po|Luke Skywalker|Leia|Han Solo|Chewbacca|Yoda|Darth Vader|Obi-Wan|R2-D2|Palpatine|Boba Fett|Grogu|Harry Potter|Hermione|Ron Weasley|Dumbledore|Voldemort|Snape|Hagrid|Draco Malfoy|Dobby|Gandalf|Frodo|Gollum|Aragorn|Legolas|Gimli|Sauron|Bilbo|Iron Man|Spider-Man|Thor|Hulk|Captain America|Black Widow|Thanos|Loki|Groot|Deadpool|Wolverine|Batman|Joker|Superman|Wonder Woman|Aquaman|Catwoman|Harley Quinn|Neo|Morpheus|Jack Sparrow|Indiana Jones|James Bond|Terminator|Rocky|Rambo|Forrest Gump|Hannibal Lecter|Don Corleone|E.T.|Godzilla|King Kong|Dracula|Frankenstein|Zorro|Robin Hood|Tarzan|Mowgli|Baloo|Sherlock Holmes|Peter Pan|Tinker Bell|Alice|Cheshire Cat|Mad Hatter|Pinocchio|Bambi|Dumbo|Mickey Mouse|Minnie Mouse|Donald Duck|Goofy|Tom|Jerry|Bugs Bunny|SpongeBob|Patrick Star|Homer Simpson|Bart Simpson|Scooby-Doo|Peppa Pig|Barbie|Hello Kitty|Elmo|Cookie Monster|Kermit|Miss Piggy|Dorothy|Glinda|Elphaba|Wednesday Addams|Hannah Montana|Sailor Moon|Merida|Tiana|Maleficent|Cruella|Ursula|Einstein|Newton|Columbus|Mozart|Beethoven|Leonardo da Vinci|Picasso|Shakespeare|Cleopatra|Napoleon|Julius Caesar|Zeus|Hades|Poseidon|Athena|Hercules|Odysseus|Minotaur|Pegasus|Medusa|Odin|Merlin|King Arthur|Joan of Arc|Marie Curie|Gandhi|Mona Lisa|Titanic|Elvis Presley|Michael Jackson|Marilyn Monroe|Taylor Swift|Beyonce|Ariana Grande|Lady Gaga|Madonna|Audrey Hepburn|Frida Kahlo|Queen Elizabeth|Princess Diana|Santa Claus|Easter Bunny|Tooth Fairy|Cupid|Sherlock$w$, '|'))
-on conflict do nothing;
+/* 3 ---------- Ablakok ---------- */
+.card,.win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);box-shadow:2px 2px 0 #000}
+.card{padding:10px;width:min(760px,100%)}
+.card h3{background:var(--title);color:#fff;margin:-10px -10px 10px;padding:3px 8px;font-size:13px}
+.win{padding:3px}
+.wt{display:flex;justify-content:space-between;gap:8px;background:var(--mid);color:var(--face);font-weight:bold;padding:3px 6px}
+.win.on .wt{color:#fff}
+.win.red.on .wt{background:var(--red-dark)}
+.win.blue.on .wt{background:var(--blue-dark)}
+.win.main .wt,.dlg .wt{background:var(--title);color:#fff}
+.wbody{padding:8px}
+.sunk{background:#fff;border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
 
--- 3) Szobák: nyelv + loadout ---------------------------------------------------------------
-drop function if exists cn_create_room(text,uuid,text);
-create or replace function cn_create_room(p_name text,p_host uuid,p_nick text,p_lang text default 'hu')
-returns uuid language plpgsql security definer set search_path=public as $$
-declare rid uuid;
-begin
-  if p_lang not in ('hu','en') then raise exception 'Érvénytelen nyelv'; end if;
-  delete from cn_rooms r where not exists(select 1 from cn_players p where p.room_id=r.id and p.last_seen > now() - interval '20 minutes');
-  insert into cn_rooms(name,host_id,lang) values(left(trim(p_name),24),p_host,p_lang) returning id into rid;
-  insert into cn_players(room_id,player_id,nick,team) values(rid,p_host,left(trim(p_nick),14),0);
-  return rid;
-end $$;
+/* 4 ---------- Gombok és mezők ---------- */
+input,select{font:inherit;padding:4px 6px;background:#fff;color:var(--ink);border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark);border-radius:0}
+button{font:inherit;padding:5px 14px;background:var(--face);color:var(--ink);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);border-radius:0;box-shadow:1px 1px 0 #000;cursor:pointer}
+button:active:not(:disabled),button.on{border-color:var(--dark) var(--hi) var(--hi) var(--dark);padding:6px 13px 4px 15px}
+button:disabled{color:var(--mid);text-shadow:1px 1px 0 #fff;cursor:default}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:0}
 
-drop function if exists cn_list_rooms();
-create or replace function cn_list_rooms() returns json
-language sql security definer set search_path=public as $$
-  select coalesce(json_agg(json_build_object('id',r.id,'name',r.name,'st',r.status,'lang',r.lang,
-    'n',(select count(*) from cn_players p where p.room_id=r.id)) order by r.updated_at desc),'[]'::json)
-  from cn_rooms r where exists(select 1 from cn_players p where p.room_id=r.id and p.last_seen > now() - interval '2 minutes');
-$$;
+/* 5 ---------- Menü és lobby ---------- */
+#rl{min-height:34px}
+#rl p{margin:8px}
+.room{display:flex;gap:10px;align-items:center;padding:5px 8px;border-bottom:1px dotted var(--mid)}
+.room b{flex:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p{padding:3px 8px;margin:3px 0;border-left:6px solid #888;background:#fff}
+.p.red{border-color:var(--red)} .p.blue{border-color:var(--blue)}
 
--- A host választja ki a lobbyban, melyik loadout legyen (null = csak az eredeti szavak)
-create or replace function cn_set_loadout(p_room uuid,p_host uuid,p_loadout uuid) returns void
-language sql security definer set search_path=public as $$
-  update cn_rooms set loadout_id=p_loadout
-  where id=p_room and host_id=p_host and status='lobby'
-    and (p_loadout is null or exists(select 1 from cn_loadouts l where l.id=p_loadout and l.lang=cn_rooms.lang));
-$$;
+/* 6 ---------- Játék: csapatablakok ---------- */
+#gw{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:14px;width:min(1120px,100%);align-items:start}
+.big{font:bold 46px var(--mono);text-align:center;background:#000;margin-bottom:8px;border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+.red .big{color:#ff3b3b} .blue .big{color:#4aa3ff}
+.m{background:#fff;border:1px solid var(--mid);padding:3px 6px;margin:4px 0}
+.m small{display:block;color:var(--dark);font-size:11px}
+.m.sp{border-left:5px solid #000;font-weight:bold}
+#info{padding:6px 8px;margin-bottom:8px;font:bold 15px var(--mono)}
+#info small{font:12px var(--sans)}
 
--- 4) Játék indítása: a szavak a szoba nyelvéből és a loadoutból jönnek ---------------------
-drop function if exists cn_start(uuid,uuid);
-create or replace function cn_start(p_room uuid,p_host uuid)
-returns void language plpgsql security definer set search_path=public as $$
-declare r cn_rooms; t0 int; t1 int; t int; st int; sc text; oc text; w text[]; c text[]; use_def boolean := true;
-begin
-  select * into r from cn_rooms where id=p_room and host_id=p_host and status='lobby' for update;
-  if not found then raise exception 'Csak a host indíthatja a játékot'; end if;
-  select count(*) filter (where team=0), count(*) filter (where team=1) into t0,t1 from cn_players where room_id=p_room;
-  if t0<2 or t1<2 then raise exception 'Mindkét csapatban legalább 2 játékos kell (kémfőnök + találgató)'; end if;
-  foreach t in array array[0,1] loop
-    if not exists(select 1 from cn_players where room_id=p_room and team=t and is_spy) then
-      update cn_players set is_spy=true where room_id=p_room and player_id=
-        (select player_id from cn_players where room_id=p_room and team=t order by random() limit 1);
-    end if;
-  end loop;
-  if r.loadout_id is not null then
-    select l.use_default into use_def from cn_loadouts l where l.id=r.loadout_id;
-  end if;
-  use_def := coalesce(use_def, true);
-  st := floor(random()*2)::int;
-  sc := case when st=0 then 'r' else 'b' end;
-  oc := case when st=0 then 'b' else 'r' end;
-  -- legfeljebb 10 egyedi szó biztosan bekerül a táblára, a többit az eredeti szavak (ha be van kapcsolva) adják
-  with cust as (
-    select distinct cw.word from cn_loadout_words lw join cn_custom_words cw on cw.id=lw.word_id where lw.loadout_id=r.loadout_id),
-  c10 as (select word from cust order by random() limit 10),
-  rest as (
-    select word from (
-      select word from cn_words where r.lang='hu' and use_def
-      union select word from cn_words_en where r.lang='en' and use_def
-      union select word from cust) d
-    where word not in (select word from c10) order by random() limit 25)
-  select array_agg(word) into w from (
-    select word from (select word,0 as o from c10 union all select word,1 as o from rest) z order by o limit 25) y;
-  if coalesce(array_length(w,1),0) < 25 then raise exception 'Legalább 25 szó kell a kiválasztott szókészletben'; end if;
-  select array_agg(x order by random()) into c from unnest(
-    array_cat(array_cat(array_fill(sc,array[9]), array_fill(oc,array[8])),
-              array_cat(array_fill('n'::text,array[7]), array['x']))) x;
-  delete from cn_games where room_id=p_room;
-  insert into cn_games(room_id,words,colors,turn) values(p_room,w,c,st);
-  delete from cn_marks where room_id=p_room;
-  update cn_rooms set status='playing', updated_at=now() where id=p_room;
-end $$;
+/* 7 ---------- Tábla ---------- */
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:8px;background:var(--table);border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+.t{position:relative;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;
+   background:var(--paper);color:#1a1a1a;border:2px solid;border-color:var(--hi) #6b6450 #6b6450 var(--hi);box-shadow:2px 2px 0 #000;
+   font:bold clamp(10px,2vw,15px) var(--mono);cursor:pointer;user-select:none;word-break:break-word}
+.t:hover{background:#fff8e0}
+/* felfordított lapok (v = visible) */
+.vr,.vr:hover{background:var(--red);color:#fff}
+.vb,.vb:hover{background:var(--blue);color:#fff}
+.vn,.vn:hover{background:var(--neutral);color:#fff}
+.vx,.vx:hover{background:#000;color:#fff}
+.vr,.vb,.vn,.vx{cursor:default;border-color:#000;box-shadow:none;transform:translate(2px,2px)}
+/* kémfőnök nézete (s = spy) */
+.sr{box-shadow:inset 0 0 0 4px var(--red),2px 2px 0 #000}
+.sb{box-shadow:inset 0 0 0 4px var(--blue),2px 2px 0 #000}
+.sn{box-shadow:inset 0 0 0 4px var(--neutral),2px 2px 0 #000}
+.sx,.sx:hover{background:#333;color:#fff;box-shadow:inset 0 0 0 4px #000,2px 2px 0 #000}
+/* jelölések */
+.mk{position:absolute;top:2px;right:3px;background:#ffd24d;color:#000;font:bold 11px var(--sans);border:1px solid #000;padding:0 4px;font-style:normal}
+.t.mm{outline:3px dashed #000;outline-offset:-8px}
 
--- 5) Egyedi szavak (magyar és angol külön) ----------------------------------------------------
-create or replace function cn_custom_list(p_lang text) returns json
-language sql security definer set search_path=public as $$
-  select coalesce(json_agg(json_build_object('id',id,'word',word) order by lower(word)),'[]'::json)
-  from cn_custom_words where lang=p_lang;
-$$;
+/* 8 ---------- Felugró ablakok ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
+#help{z-index:10}
+.dlg{width:min(430px,92%)}
+.dlg.wide{width:min(580px,94%)}
+#eh{font:bold 34px var(--mono);text-align:center;margin:10px 0}
+#ed{text-align:center;margin-bottom:10px}
+.tabs{display:flex;gap:4px;margin-bottom:6px}
+.help-body{height:min(52vh,380px);overflow:auto;padding:10px;line-height:1.45}
+.help-body h4{margin:12px 0 4px;background:var(--title);color:#fff;padding:2px 6px}
+.help-body h5{margin:0 0 8px;font:bold 16px var(--mono)}
+.help-body ul,.help-body ol{margin:6px 0;padding-left:20px}
+.mini{display:grid;grid-template-columns:repeat(5,28px);gap:3px;margin:8px 0}
+.mini i{display:block;height:18px;border:1px solid #000}
+.c-r{background:var(--red)} .c-b{background:var(--blue)} .c-n{background:var(--neutral)} .c-x{background:#000}
+#hs{flex:1;text-align:center;color:var(--dark)}
 
-create or replace function cn_custom_add(p_lang text,p_words text[]) returns int
-language plpgsql security definer set search_path=public as $$
-declare n int;
-begin
-  if p_lang not in ('hu','en') then raise exception 'Érvénytelen nyelv'; end if;
-  if coalesce(array_length(p_words,1),0) > 500 then raise exception 'Egyszerre legfeljebb 500 szó adható hozzá'; end if;
-  insert into cn_custom_words(lang,word)
-    select p_lang, q.w from (select distinct trim(x) as w from unnest(p_words) x) q
-    where char_length(q.w) between 1 and 40
-    on conflict do nothing;
-  get diagnostics n = row_count;
-  return n;
-end $$;
+/* 9 ---------- Mobil ---------- */
+@media(max-width:860px){
+  #gw{grid-template-columns:1fr 1fr}
+  #wm{grid-column:1/3;order:3}
+}
 
-create or replace function cn_custom_delete(p_ids bigint[]) returns int
-language plpgsql security definer set search_path=public as $$
-declare n int;
-begin
-  delete from cn_custom_words where id = any(p_ids);
-  get diagnostics n = row_count;
-  return n;
-end $$;
+/* zöld keret: elég szavazat gyűlt, jöhet a megerősítő kattintás */
+.t.rd{outline:3px solid #00a000;outline-offset:-8px}
+.rd .mk{background:#5dff8a}
 
--- 6) Loadoutok (törléshez jelszó kell) ---------------------------------------------------------
-create or replace function cn_loadout_create(p_lang text,p_name text,p_password text,p_use_default boolean,p_word_ids bigint[])
-returns uuid language plpgsql security definer set search_path=public as $$
-declare lid uuid; cnt int;
-begin
-  if char_length(trim(coalesce(p_name,''))) not between 1 and 30 then raise exception 'A loadout neve 1-30 karakter lehet'; end if;
-  if char_length(coalesce(p_password,'')) < 3 then raise exception 'A jelszó legalább 3 karakter legyen'; end if;
-  select count(*) into cnt from cn_custom_words where lang=p_lang and id = any(p_word_ids);
-  if cnt = 0 then raise exception 'Jelölj ki legalább egy szót'; end if;
-  if not p_use_default and cnt < 25 then raise exception 'Az eredeti szavak nélkül legalább 25 egyedi szó kell'; end if;
-  insert into cn_loadouts(lang,name,use_default,pw_hash)
-    values(p_lang,trim(p_name),p_use_default,extensions.crypt(p_password, extensions.gen_salt('bf')))
-    returning id into lid;
-  insert into cn_loadout_words(loadout_id,word_id)
-    select lid,id from cn_custom_words where lang=p_lang and id = any(p_word_ids);
-  return lid;
-end $$;
+/* hosszú szavak a kártyán */
+.t.lg{font-size:clamp(8px,1.4vw,11px)}
 
-create or replace function cn_loadout_list(p_lang text) returns json
-language sql security definer set search_path=public as $$
-  select coalesce(json_agg(json_build_object('id',l.id,'name',l.name,'use_default',l.use_default,
-    'n',(select count(*) from cn_loadout_words w where w.loadout_id=l.id)) order by l.created_at),'[]'::json)
-  from cn_loadouts l where l.lang=p_lang;
-$$;
+/* felfordítás folyamatban (a szerver válaszára vár) */
+.t.pf{opacity:.55;transform:translate(2px,2px);box-shadow:none}
 
-create or replace function cn_loadout_delete(p_id uuid,p_password text) returns void
-language plpgsql security definer set search_path=public as $$
-declare h text;
-begin
-  select pw_hash into h from cn_loadouts where id=p_id;
-  if not found then raise exception 'A loadout nem létezik'; end if;
-  if extensions.crypt(coalesce(p_password,''), h) <> h then raise exception 'Hibás jelszó'; end if;
-  delete from cn_loadouts where id=p_id;
-end $$;
+/* 10 ---------- Nyelvváltó doboz (jobb felső sarok) és egyedi szavak ---------- */
+.v{padding-top:40px}
+#langbox{position:fixed;top:8px;right:8px;z-index:20;display:flex;gap:4px;align-items:center}
+#gpw{width:70px;padding:2px 5px;font-size:11px;opacity:.5}
+#gpw:focus{opacity:1}
+#lsw{display:none;gap:4px}
+#lsw button{padding:3px 10px;font-size:12px}
+textarea{font:inherit;width:100%;min-height:72px;padding:6px;resize:vertical;border:2px solid;border-color:var(--dark) var(--hi) var(--hi) var(--dark);border-radius:0}
+#cl{max-height:320px;overflow:auto;padding:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px}
+.cw{display:flex;gap:6px;align-items:center;cursor:pointer;padding:1px 2px;word-break:break-word}
+.card h3 small{font-weight:normal;margin-left:8px}
+label.row{cursor:pointer}
 
--- 7) A kliens másodpercenként ezt kérdezi: szavazatok + szoba nyelve + kiválasztott loadout --------
-drop function if exists cn_vote_info(uuid);
-create or replace function cn_vote_info(p_room uuid) returns json
-language plpgsql security definer set search_path=public as $$
-declare g cn_games; rm cn_rooms; lo json; n int:=1; need int:=1;
-begin
-  select * into rm from cn_rooms where id=p_room;
-  select json_build_object('id',l.id,'name',l.name,'use_default',l.use_default,
-    'n',(select count(*) from cn_loadout_words w where w.loadout_id=l.id)) into lo
-    from cn_loadouts l where l.id=rm.loadout_id;
-  select * into g from cn_games where room_id=p_room;
-  if not found then
-    return json_build_object('n',1,'need',1,'skips','[]'::json,'marks','[]'::json,'ready','[]'::json,'lang',rm.lang,'lo',lo);
-  end if;
-  select greatest(count(*),1) into n from cn_players
-    where room_id=p_room and team=g.turn and not is_spy and last_seen > now() - interval '2 minutes';
-  need := ceil(n/2.0)::int;
-  return json_build_object('n',n,'need',need,'lang',rm.lang,'lo',lo,
-    'skips',coalesce((select json_agg(s.player_id) from cn_skips s
-       join cn_players p on p.room_id=s.room_id and p.player_id=s.player_id
-       where s.room_id=p_room and p.last_seen > now() - interval '2 minutes'),'[]'::json),
-    'marks',coalesce((select json_agg(json_build_object('i',m.idx,'p',m.player_id)) from cn_marks m
-       join cn_players p on p.room_id=m.room_id and p.player_id=m.player_id
-       where m.room_id=p_room and p.team=g.turn and not p.is_spy and p.last_seen > now() - interval '2 minutes'),'[]'::json),
-    'ready',coalesce((select json_agg(q.idx) from (select m.idx from cn_marks m
-       join cn_players p on p.room_id=m.room_id and p.player_id=m.player_id
-       where m.room_id=p_room and p.team=g.turn and not p.is_spy and p.last_seen > now() - interval '2 minutes'
-       group by m.idx having count(*) >= need) q),'[]'::json));
-end $$;
-
-grant execute on all functions in schema public to anon, authenticated;
+/* 11 ---------- "girl" téma (angol változat): rózsaszín, lila, piros ---------- */
+body.girl{
+  --red:#e11d5a;--red-dark:#be123c;--red-text:#be123c;
+  --blue:#8b3fd9;--blue-dark:#6d28d9;--blue-text:#6d28d9;
+  --neutral:#c8a4b8;--paper:#fff6fb;--table:#f8cde6;--title:#a63fb3;--ink:#4a1d4f;--dark:#8a5a8f;--mid:#c9a0cf;
+  background:linear-gradient(160deg,#ffd0e6 0%,#f0c8ff 55%,#ffc0d4 100%) fixed;
+  color:var(--ink);font:14px 'Segoe UI','Trebuchet MS',system-ui,sans-serif;
+}
+body.girl h1{font:bold 40px 'Segoe Script','Brush Script MT','Comic Sans MS',cursive;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #be123c,0 5px 14px rgba(190,18,60,.35)}
+body.girl h1::before,body.girl h1::after{content:'♥';font-size:.55em;color:#ffe4f1;margin:0 .45em;vertical-align:middle}
+body.girl .card,body.girl .win{background:#fff;border:2px solid #f6b9dc;border-radius:20px;box-shadow:0 10px 26px rgba(166,63,179,.22)}
+body.girl .card h3{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff;border-radius:18px 18px 0 0;padding:7px 14px;margin:-10px -10px 12px}
+body.girl .win{padding:4px}
+body.girl .wt{background:#d9b6e6;color:#fff;border-radius:16px 16px 6px 6px;padding:6px 12px}
+body.girl .win.main .wt,body.girl .dlg .wt{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff}
+body.girl .win.red.on .wt{background:linear-gradient(90deg,#be123c,#ff6b9a)}
+body.girl .win.blue.on .wt{background:linear-gradient(90deg,#6d28d9,#b57cf2)}
+body.girl .sunk{background:#fff3f9;border:2px solid #f6c7e2;border-radius:14px}
+body.girl input,body.girl select,body.girl textarea{background:#fff6fb;color:var(--ink);border:2px solid #f0a6d0;border-radius:999px;padding:6px 12px}
+body.girl textarea{border-radius:16px}
+body.girl input[type=checkbox]{accent-color:#e11d5a}
+body.girl button{background:linear-gradient(180deg,#ff6fa5,#c13584);color:#fff;border:0;border-radius:999px;padding:7px 18px;font-weight:600;box-shadow:0 3px 0 #9d2a6b,0 6px 12px rgba(193,53,132,.3);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+body.girl button:hover:not(:disabled){filter:brightness(1.08)}
+body.girl button:active:not(:disabled),body.girl button.on{transform:translateY(2px);box-shadow:0 1px 0 #9d2a6b;padding:7px 18px}
+body.girl button:disabled{background:#e3c9d8;color:#fff;box-shadow:none;text-shadow:none}
+body.girl #lsw button{padding:3px 12px}
+body.girl .room{border-bottom:1px dotted #f0a6d0}
+body.girl .p{border-radius:10px;background:#fff6fb}
+body.girl .p.red{border-color:#e11d5a}body.girl .p.blue{border-color:#8b3fd9}
+body.girl .big{font:bold 46px 'Segoe Script','Comic Sans MS',cursive;background:#fff3f9;border:2px solid #f6c7e2;border-radius:16px}
+body.girl .red .big{color:#e11d5a}body.girl .blue .big{color:#8b3fd9}
+body.girl .m{background:#fff6fb;border:1px solid #f6c7e2;border-radius:10px}
+body.girl .m.sp{border-left:5px solid #a63fb3}
+body.girl #info{font:bold 15px 'Segoe UI',system-ui,sans-serif}
+body.girl #grid{background:#f9d3ec;padding:10px;gap:9px;border:2px solid #f6c7e2;border-radius:16px}
+body.girl .t{font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif;font-weight:700;color:#5b2a5f;background:linear-gradient(180deg,#fff,#ffe8f4);border:2px solid #f3bfdc;border-radius:14px;box-shadow:0 4px 0 #e7a3cb}
+body.girl .t:hover{background:linear-gradient(180deg,#fff,#ffd9ec);transform:translateY(-2px)}
+body.girl .vr,body.girl .vr:hover{background:linear-gradient(180deg,#f43f7a,#be123c);color:#fff;border-color:#9f1239}
+body.girl .vb,body.girl .vb:hover{background:linear-gradient(180deg,#a366f0,#6d28d9);color:#fff;border-color:#5b21b6}
+body.girl .vn,body.girl .vn:hover{background:linear-gradient(180deg,#d9bccb,#b99aab);color:#fff;border-color:#a1819a}
+body.girl .vx,body.girl .vx:hover{background:#2a1330;color:#ffd1ea;border-color:#e11d5a}
+body.girl .vr,body.girl .vb,body.girl .vn,body.girl .vx{box-shadow:none;transform:translateY(4px);cursor:default}
+body.girl .sr{box-shadow:inset 0 0 0 4px #e11d5a,0 4px 0 #e7a3cb}
+body.girl .sb{box-shadow:inset 0 0 0 4px #8b3fd9,0 4px 0 #e7a3cb}
+body.girl .sn{box-shadow:inset 0 0 0 4px #c8a4b8,0 4px 0 #e7a3cb}
+body.girl .sx,body.girl .sx:hover{background:#4a2b55;color:#fff;box-shadow:inset 0 0 0 4px #2a1330,0 4px 0 #e7a3cb}
+body.girl .t.mm{outline:3px dashed #a63fb3;outline-offset:-8px}
+body.girl .mk{background:#ffd54a;border-radius:999px}
+body.girl .modal{background:rgba(74,29,79,.45)}
+body.girl #eh,body.girl .help-body h5{font-family:'Segoe Script','Comic Sans MS',cursive}
+body.girl .help-body h4{background:linear-gradient(90deg,#e11d5a,#a63fb3);border-radius:8px}
+body.girl .mini i{border-radius:5px;border-color:#fff}
+body.girl .team-red{color:#be123c}body.girl .team-blue{color:#6d28d9}
