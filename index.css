@@ -130,56 +130,97 @@ textarea{font:inherit;width:100%;min-height:72px;padding:6px;resize:vertical;bor
 .card h3 small{font-weight:normal;margin-left:8px}
 label.row{cursor:pointer}
 
-/* 11 ---------- "girl" téma (angol változat): rózsaszín, lila, piros ---------- */
-body.girl{
+/* 11 ---------- rózsaszín téma (angol változat): rózsaszín, lila, piros ---------- */
+body.pink{
   --red:#e11d5a;--red-dark:#be123c;--red-text:#be123c;
   --blue:#8b3fd9;--blue-dark:#6d28d9;--blue-text:#6d28d9;
   --neutral:#c8a4b8;--paper:#fff6fb;--table:#f8cde6;--title:#a63fb3;--ink:#4a1d4f;--dark:#8a5a8f;--mid:#c9a0cf;
   background:linear-gradient(160deg,#ffd0e6 0%,#f0c8ff 55%,#ffc0d4 100%) fixed;
   color:var(--ink);font:14px 'Segoe UI','Trebuchet MS',system-ui,sans-serif;
 }
-body.girl h1{font:bold 40px 'Segoe Script','Brush Script MT','Comic Sans MS',cursive;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #be123c,0 5px 14px rgba(190,18,60,.35)}
-body.girl h1::before,body.girl h1::after{content:'♥';font-size:.55em;color:#ffe4f1;margin:0 .45em;vertical-align:middle}
-body.girl .card,body.girl .win{background:#fff;border:2px solid #f6b9dc;border-radius:20px;box-shadow:0 10px 26px rgba(166,63,179,.22)}
-body.girl .card h3{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff;border-radius:18px 18px 0 0;padding:7px 14px;margin:-10px -10px 12px}
-body.girl .win{padding:4px}
-body.girl .wt{background:#d9b6e6;color:#fff;border-radius:16px 16px 6px 6px;padding:6px 12px}
-body.girl .win.main .wt,body.girl .dlg .wt{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff}
-body.girl .win.red.on .wt{background:linear-gradient(90deg,#be123c,#ff6b9a)}
-body.girl .win.blue.on .wt{background:linear-gradient(90deg,#6d28d9,#b57cf2)}
-body.girl .sunk{background:#fff3f9;border:2px solid #f6c7e2;border-radius:14px}
-body.girl input,body.girl select,body.girl textarea{background:#fff6fb;color:var(--ink);border:2px solid #f0a6d0;border-radius:999px;padding:6px 12px}
-body.girl textarea{border-radius:16px}
-body.girl input[type=checkbox]{accent-color:#e11d5a}
-body.girl button{background:linear-gradient(180deg,#ff6fa5,#c13584);color:#fff;border:0;border-radius:999px;padding:7px 18px;font-weight:600;box-shadow:0 3px 0 #9d2a6b,0 6px 12px rgba(193,53,132,.3);text-shadow:0 1px 0 rgba(0,0,0,.15)}
-body.girl button:hover:not(:disabled){filter:brightness(1.08)}
-body.girl button:active:not(:disabled),body.girl button.on{transform:translateY(2px);box-shadow:0 1px 0 #9d2a6b;padding:7px 18px}
-body.girl button:disabled{background:#e3c9d8;color:#fff;box-shadow:none;text-shadow:none}
-body.girl #lsw button{padding:3px 12px}
-body.girl .room{border-bottom:1px dotted #f0a6d0}
-body.girl .p{border-radius:10px;background:#fff6fb}
-body.girl .p.red{border-color:#e11d5a}body.girl .p.blue{border-color:#8b3fd9}
-body.girl .big{font:bold 46px 'Segoe Script','Comic Sans MS',cursive;background:#fff3f9;border:2px solid #f6c7e2;border-radius:16px}
-body.girl .red .big{color:#e11d5a}body.girl .blue .big{color:#8b3fd9}
-body.girl .m{background:#fff6fb;border:1px solid #f6c7e2;border-radius:10px}
-body.girl .m.sp{border-left:5px solid #a63fb3}
-body.girl #info{font:bold 15px 'Segoe UI',system-ui,sans-serif}
-body.girl #grid{background:#f9d3ec;padding:10px;gap:9px;border:2px solid #f6c7e2;border-radius:16px}
-body.girl .t{font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif;font-weight:700;color:#5b2a5f;background:linear-gradient(180deg,#fff,#ffe8f4);border:2px solid #f3bfdc;border-radius:14px;box-shadow:0 4px 0 #e7a3cb}
-body.girl .t:hover{background:linear-gradient(180deg,#fff,#ffd9ec);transform:translateY(-2px)}
-body.girl .vr,body.girl .vr:hover{background:linear-gradient(180deg,#f43f7a,#be123c);color:#fff;border-color:#9f1239}
-body.girl .vb,body.girl .vb:hover{background:linear-gradient(180deg,#a366f0,#6d28d9);color:#fff;border-color:#5b21b6}
-body.girl .vn,body.girl .vn:hover{background:linear-gradient(180deg,#d9bccb,#b99aab);color:#fff;border-color:#a1819a}
-body.girl .vx,body.girl .vx:hover{background:#2a1330;color:#ffd1ea;border-color:#e11d5a}
-body.girl .vr,body.girl .vb,body.girl .vn,body.girl .vx{box-shadow:none;transform:translateY(4px);cursor:default}
-body.girl .sr{box-shadow:inset 0 0 0 4px #e11d5a,0 4px 0 #e7a3cb}
-body.girl .sb{box-shadow:inset 0 0 0 4px #8b3fd9,0 4px 0 #e7a3cb}
-body.girl .sn{box-shadow:inset 0 0 0 4px #c8a4b8,0 4px 0 #e7a3cb}
-body.girl .sx,body.girl .sx:hover{background:#4a2b55;color:#fff;box-shadow:inset 0 0 0 4px #2a1330,0 4px 0 #e7a3cb}
-body.girl .t.mm{outline:3px dashed #a63fb3;outline-offset:-8px}
-body.girl .mk{background:#ffd54a;border-radius:999px}
-body.girl .modal{background:rgba(74,29,79,.45)}
-body.girl #eh,body.girl .help-body h5{font-family:'Segoe Script','Comic Sans MS',cursive}
-body.girl .help-body h4{background:linear-gradient(90deg,#e11d5a,#a63fb3);border-radius:8px}
-body.girl .mini i{border-radius:5px;border-color:#fff}
-body.girl .team-red{color:#be123c}body.girl .team-blue{color:#6d28d9}
+body.pink h1{font:bold 40px 'Segoe Script','Brush Script MT','Comic Sans MS',cursive;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #be123c,0 5px 14px rgba(190,18,60,.35)}
+body.pink h1::before,body.pink h1::after{content:'♥';font-size:.55em;color:#ffe4f1;margin:0 .45em;vertical-align:middle}
+body.pink .card,body.pink .win{background:#fff;border:2px solid #f6b9dc;border-radius:20px;box-shadow:0 10px 26px rgba(166,63,179,.22)}
+body.pink .card h3{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff;border-radius:18px 18px 0 0;padding:7px 14px;margin:-10px -10px 12px}
+body.pink .win{padding:4px}
+body.pink .wt{background:#d9b6e6;color:#fff;border-radius:16px 16px 6px 6px;padding:6px 12px}
+body.pink .win.main .wt,body.pink .dlg .wt{background:linear-gradient(90deg,#e11d5a,#a63fb3);color:#fff}
+body.pink .win.red.on .wt{background:linear-gradient(90deg,#be123c,#ff6b9a)}
+body.pink .win.blue.on .wt{background:linear-gradient(90deg,#6d28d9,#b57cf2)}
+body.pink .sunk{background:#fff3f9;border:2px solid #f6c7e2;border-radius:14px}
+body.pink input,body.pink select,body.pink textarea{background:#fff6fb;color:var(--ink);border:2px solid #f0a6d0;border-radius:999px;padding:6px 12px}
+body.pink textarea{border-radius:16px}
+body.pink input[type=checkbox]{accent-color:#e11d5a}
+body.pink button{background:linear-gradient(180deg,#ff6fa5,#c13584);color:#fff;border:0;border-radius:999px;padding:7px 18px;font-weight:600;box-shadow:0 3px 0 #9d2a6b,0 6px 12px rgba(193,53,132,.3);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+body.pink button:hover:not(:disabled){filter:brightness(1.08)}
+body.pink button:active:not(:disabled),body.pink button.on{transform:translateY(2px);box-shadow:0 1px 0 #9d2a6b;padding:7px 18px}
+body.pink button:disabled{background:#e3c9d8;color:#fff;box-shadow:none;text-shadow:none}
+body.pink #lsw button{padding:3px 12px}
+body.pink .room{border-bottom:1px dotted #f0a6d0}
+body.pink .p{border-radius:10px;background:#fff6fb}
+body.pink .p.red{border-color:#e11d5a}body.pink .p.blue{border-color:#8b3fd9}
+body.pink .big{font:bold 46px 'Segoe Script','Comic Sans MS',cursive;background:#fff3f9;border:2px solid #f6c7e2;border-radius:16px}
+body.pink .red .big{color:#e11d5a}body.pink .blue .big{color:#8b3fd9}
+body.pink .m{background:#fff6fb;border:1px solid #f6c7e2;border-radius:10px}
+body.pink .m.sp{border-left:5px solid #a63fb3}
+body.pink #info{font:bold 15px 'Segoe UI',system-ui,sans-serif}
+body.pink #grid{background:#f9d3ec;padding:10px;gap:9px;border:2px solid #f6c7e2;border-radius:16px}
+body.pink .t{font-family:'Segoe UI','Trebuchet MS',system-ui,sans-serif;font-weight:700;color:#5b2a5f;background:linear-gradient(180deg,#fff,#ffe8f4);border:2px solid #f3bfdc;border-radius:14px;box-shadow:0 4px 0 #e7a3cb}
+body.pink .t:hover{background:linear-gradient(180deg,#fff,#ffd9ec);transform:translateY(-2px)}
+body.pink .vr,body.pink .vr:hover{background:linear-gradient(180deg,#f43f7a,#be123c);color:#fff;border-color:#9f1239}
+body.pink .vb,body.pink .vb:hover{background:linear-gradient(180deg,#a366f0,#6d28d9);color:#fff;border-color:#5b21b6}
+body.pink .vn,body.pink .vn:hover{background:linear-gradient(180deg,#d9bccb,#b99aab);color:#fff;border-color:#a1819a}
+body.pink .vx,body.pink .vx:hover{background:#2a1330;color:#ffd1ea;border-color:#e11d5a}
+body.pink .vr,body.pink .vb,body.pink .vn,body.pink .vx{box-shadow:none;transform:translateY(4px);cursor:default}
+body.pink .sr{box-shadow:inset 0 0 0 4px #e11d5a,0 4px 0 #e7a3cb}
+body.pink .sb{box-shadow:inset 0 0 0 4px #8b3fd9,0 4px 0 #e7a3cb}
+body.pink .sn{box-shadow:inset 0 0 0 4px #c8a4b8,0 4px 0 #e7a3cb}
+body.pink .sx,body.pink .sx:hover{background:#4a2b55;color:#fff;box-shadow:inset 0 0 0 4px #2a1330,0 4px 0 #e7a3cb}
+body.pink .t.mm{outline:3px dashed #a63fb3;outline-offset:-8px}
+body.pink .mk{background:#ffd54a;border-radius:999px}
+body.pink .modal{background:rgba(74,29,79,.45)}
+body.pink #eh,body.pink .help-body h5{font-family:'Segoe Script','Comic Sans MS',cursive}
+body.pink .help-body h4{background:linear-gradient(90deg,#e11d5a,#a63fb3);border-radius:8px}
+body.pink .mini i{border-radius:5px;border-color:#fff}
+body.pink .team-red{color:#be123c}body.pink .team-blue{color:#6d28d9}
+
+/* 12 ---------- Rögzített lobby-gombsor, színcsúszkák, admin ---------- */
+.row>input[type=checkbox]{flex:none}
+label.row{gap:8px;justify-content:flex-start}
+#lobby{padding-bottom:96px}
+#lobar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 10px;background:var(--face);border-top:2px solid var(--hi);box-shadow:0 -2px 0 var(--dark)}
+.colrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px dotted var(--mid)}
+.colrow b{min-width:140px}
+.colrow label{display:flex;gap:4px;align-items:center}
+.colrow input[type=range]{width:90px;padding:0;border:0;background:none}
+.colrow code{min-width:66px}
+.sw{width:34px;height:22px;border:2px solid var(--dark);display:inline-block}
+.wl{max-height:260px;overflow:auto;padding:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px}
+#apanel{display:flex;flex-direction:column;gap:14px;align-items:center}
+#apanel .card{width:100%}
+
+/* 13 ---------- Színek a változókból (a host színei mindkét témán érvényesek) ---------- */
+.red .big{color:color-mix(in srgb,var(--red) 55%,#fff)}
+.blue .big{color:color-mix(in srgb,var(--blue) 55%,#fff)}
+.vx,.vx:hover{background:var(--black)}
+.sx,.sx:hover{background:color-mix(in srgb,var(--black) 82%,#fff)}
+body.pink #lobar{background:rgba(255,255,255,.93);border-top:2px solid #f6b9dc;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(166,63,179,.22)}
+body.pink .sw{border-radius:8px;border-color:#f0a6d0}
+body.pink .colrow{border-bottom-color:#f6c7e2}
+body.pink input[type=range]{accent-color:#e11d5a}
+body.pink .win.red.on .wt{background:linear-gradient(90deg,var(--red-dark),var(--red))}
+body.pink .win.blue.on .wt{background:linear-gradient(90deg,var(--blue-dark),var(--blue))}
+body.pink .p.red{border-color:var(--red)}
+body.pink .p.blue{border-color:var(--blue)}
+body.pink .red .big{color:var(--red)}
+body.pink .blue .big{color:var(--blue)}
+body.pink .vr,body.pink .vr:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 78%,#fff),var(--red));border-color:var(--red-dark)}
+body.pink .vb,body.pink .vb:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 78%,#fff),var(--blue));border-color:var(--blue-dark)}
+body.pink .vn,body.pink .vn:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--neutral) 75%,#fff),var(--neutral));border-color:var(--neutral)}
+body.pink .vx,body.pink .vx:hover{background:var(--black);color:#ffd1ea;border-color:var(--red)}
+body.pink .sr{box-shadow:inset 0 0 0 4px var(--red),0 4px 0 #e7a3cb}
+body.pink .sb{box-shadow:inset 0 0 0 4px var(--blue),0 4px 0 #e7a3cb}
+body.pink .sn{box-shadow:inset 0 0 0 4px var(--neutral),0 4px 0 #e7a3cb}
+body.pink .sx,body.pink .sx:hover{background:color-mix(in srgb,var(--black) 82%,#fff);box-shadow:inset 0 0 0 4px var(--black),0 4px 0 #e7a3cb}
+body.pink .team-red{color:var(--red-text)}
+body.pink .team-blue{color:var(--blue-text)}
