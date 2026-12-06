@@ -55,44 +55,51 @@
 
 <!-- ===== Egyedi szavak és loadoutok ===== -->
 <div id="custom" class="v">
- <h1 data-t="cTitle"></h1>
- <div class="card"><h3 data-t="cLangT"></h3>
-  <div class="row"><select id="clang" onchange="cLang=this.value;cSel.clear();loadCustom()"><option value="hu">Magyar</option><option value="en">English</option></select>
-  <button onclick="closeCustom()" data-t="cBack"></button></div></div>
- <div class="card"><h3 data-t="cAddT"></h3>
-  <textarea id="cadd" data-p="cAddH"></textarea>
-  <div class="row"><button onclick="addWords()" data-t="cAdd"></button></div></div>
- <div class="card"><h3><span data-t="cListT"></span><small id="csel"></small></h3>
-  <div class="row"><button onclick="selAll(true)" data-t="cAll"></button><button onclick="selAll(false)" data-t="cNone"></button><button onclick="delWords()" data-t="cDel"></button></div>
-  <div id="cl" class="sunk"></div></div>
+ <div class="topbar"><button onclick="closeCustom()" data-t="cBack"></button><h1 data-t="cTitle"></h1>
+  <select id="clang" style="display:none" onchange="cLang=this.value;cSel.clear();oSel.clear();loadCustom()"><option value="hu">Magyar</option><option value="en">English</option></select></div>
+ <div class="card"><h3 data-t="cAddT"></h3><textarea id="cadd" data-p="cAddH"></textarea>
+  <div class="row"><button onclick="addWords()" data-t="cAdd"></button></div><div class="hint" data-t="cNote"></div></div>
  <div class="card"><h3 data-t="cLoT"></h3>
   <div class="row"><input id="lon" maxlength="30" data-p="cLoName"><input id="lopw" type="password" autocomplete="new-password" data-p="cLoPw"></div>
-  <label class="row"><input type="checkbox" id="lodef" checked><span data-t="cLoDef"></span></label>
+  <div class="row"><button id="odef" class="tog" onclick="useAll=!useAll;renderCustom()"></button></div>
+  <div id="lsum" class="hint"></div>
   <div class="row"><button onclick="makeLo()" data-t="cLoMake"></button></div></div>
- <div class="card"><h3 data-t="cLoList"></h3><div id="clos" class="sunk"></div></div>
+ <div class="card w2"><h3><span data-t="cListT"></span><small id="csel"></small></h3><div id="cl" class="sunk"></div></div>
+ <div class="card w2"><h3><span data-t="oListT"></span><small id="osel"></small></h3>
+  <input id="ofilter" data-p="oFilter" style="width:100%;margin-bottom:8px"><div id="ol" class="sunk"></div></div>
+ <div class="card w2"><h3 data-t="cLoList"></h3><div id="clos" class="sunk"></div></div>
 </div>
 
 <!-- ===== Admin ===== -->
 <div id="admin" class="v">
- <h1 data-t="aTitle"></h1>
- <div id="alogin" class="card"><h3 data-t="aLoginT"></h3><p id="amsg" class="hint"></p>
-  <div class="row"><button onclick="adminRequest()" data-t="aReq"></button><button onclick="closeAdmin()" data-t="cBack"></button></div></div>
- <div id="apanel" style="display:none;width:min(760px,100%)">
-  <div class="card"><div class="row"><select id="alang" onchange="aLang=this.value;aSel.clear();aSel2.clear();loadAdmin()"><option value="hu">Magyar</option><option value="en">English</option></select>
-   <button onclick="adminLogout()" data-t="aLogout"></button><button onclick="closeAdmin()" data-t="cBack"></button></div></div>
-  <div class="card"><h3><span data-t="aOrigT"></span><small id="aocnt"></small></h3>
-   <input id="afilter" data-p="aFilter" oninput="renderAdmin()" style="width:100%">
-   <div class="row"><button onclick="aSelAll(true)" data-t="cAll"></button><button onclick="aSelAll(false)" data-t="cNone"></button><button onclick="adminRemove()" data-t="aRemove"></button></div>
-   <div id="aol" class="sunk wl"></div>
-   <textarea id="aadd" data-p="cAddH"></textarea>
-   <div class="row"><button onclick="adminAdd()" data-t="cAdd"></button></div></div>
-  <div class="card"><h3><span data-t="aCustT"></span><small id="accnt"></small></h3>
-   <div class="row"><button onclick="adminMove()" data-t="aMove"></button><button onclick="adminDelCustom()" data-t="cDel"></button></div>
-   <div id="acl" class="sunk wl"></div></div>
+ <div class="topbar"><button onclick="closeAdmin()" data-t="cBack"></button><h1 data-t="aTitle"></h1>
+  <select id="alang" style="display:none" onchange="aLang=this.value;aSel.clear();aSel2.clear();loadAdmin()"><option value="hu">Magyar</option><option value="en">English</option></select>
+  <button id="alogout" style="display:none" onclick="adminLogout()" data-t="aLogout"></button></div>
+ <div id="alogin" class="card w2"><h3 data-t="aLoginT"></h3><p id="amsg" class="hint"></p>
+  <div class="row"><button onclick="adminRequest()" data-t="aReq"></button></div></div>
+ <div id="apanel" style="display:none">
+  <div class="card w2"><h3><span data-t="aOrigT"></span><small id="aocnt"></small></h3>
+   <input id="afilter" data-p="aFilter" oninput="renderAdmin()" style="width:100%;margin-bottom:8px">
+   <div id="aol" class="sunk"></div>
+   <div class="row"><button onclick="adminRemove()" data-t="aRemove"></button>
+    <input id="acat" list="acats" data-p="aCatP"><button onclick="adminCat()" data-t="aCatBtn"></button></div>
+   <datalist id="acats"></datalist></div>
+  <div class="card"><h3 data-t="aAddOrigT"></h3><textarea id="aadd" data-p="cAddH"></textarea>
+   <div class="row"><input id="aaddcat" list="acats" data-p="aCatP"><button onclick="adminAdd()" data-t="cAdd"></button></div></div>
+  <div class="card"><h3 data-t="aAddCustT"></h3><textarea id="aaddc" data-p="cAddH"></textarea>
+   <div class="row"><button onclick="adminAddCustom()" data-t="cAdd"></button></div></div>
+  <div class="card w2"><h3><span data-t="aCustT"></span><small id="accnt"></small></h3>
+   <div id="acl" class="sunk"></div>
+   <div class="row"><input id="amovecat" list="acats" data-p="aCatP"><button onclick="adminMove()" data-t="aMove"></button><button onclick="adminDelCustom()" data-t="cDel"></button></div></div>
+  <div class="card w2"><h3 data-t="aLosT"></h3><div id="alos" class="sunk"></div></div>
   <div class="card"><h3 data-t="aPwT"></h3>
    <div class="row"><input id="apw" type="password" autocomplete="new-password" data-p="aPwP"><button onclick="adminPw()" data-t="aPwSave"></button></div></div>
  </div>
 </div>
+
+<!-- ===== Loadout szavai (közös nézegető) ===== -->
+<div id="lov" class="modal"><div class="win dlg wide"><div class="wt"><span id="lovt"></span></div>
+ <div class="wbody"><div id="lovb" class="wl sunk"></div><div class="row"><button onclick="$('lov').style.display='none'" data-t="close"></button></div></div></div></div>
 
 <!-- ===== Győzelem / vereség ===== -->
 <div id="end" class="modal"><div class="win dlg"><div class="wt"><span id="et"></span></div>
@@ -118,13 +125,13 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const MINI='<div class="mini">'+[...'rbnrbnxrbrbnrbnrbrnbnrbrn'].map(c=>`<i class="c-${c}"></i>`).join('')+'</div>';
 const T={
 hu:{
- title:'KÓDNEVEK',adminB:'Admin belépés',aTitle:'ADMIN',aLoginT:'Belépés e-mailes jóváhagyással',aReq:'Belépési kérés küldése',aSent:'Elküldtem a kérést az admin e-mail-címére. Nyisd meg a levelet ugyanebben a böngészőben, és fogadd el a belépést. A belépés 24 óráig érvényes.',aExpired:'A belépés lejárt (24 óra), kérj újat.',aLogout:'Kijelentkezés',aOrigT:'Eredeti szavak',aFilter:'Szűrés…',aRemove:'Kijelöltek kivétele',aCustT:'Mások egyedi szavai',aMove:'Áthelyezés az eredeti szavak közé',aPwT:'A titkos jelszó módosítása',aPwP:'Új jelszó (legalább 4 karakter)',aPwSave:'Mentés',aPwDone:'A jelszó módosult.',aMoved:n=>`${n} szó áthelyezve az eredeti szavak közé`,aRemoved:n=>`${n} szó kivéve`,colT:'Színek (csak a host állíthatja)',colL:'Bal oldali csapat',colR:'Jobb oldali csapat',colN:'Semleges kártyák',colX:'Fekete (bukó) kártya',colReset:'Alapszínek',nickT:'Becenév',nickP:'Becenév',hostT:'Szoba hosztolása',roomP:'Szoba neve',create:'Létrehozás',roomsT:'Nyilvános szobák',firstT:'Először játszol?',
+ title:'KÓDNEVEK',adminB:'Admin belépés',oListT:'Eredeti szavak (kategóriánként)',oFilter:'Szűrés…',catAll:'mind',noCat:'Kategória nélkül',useAllT:'Az összes eredeti szó is bekerül',selSum:(c,o)=>`Kijelölve: ${c} egyedi + ${o} eredeti szó`,loView:'Szavak',allOrig:'az összes eredeti szó',cNote:'Az egyedi szavakat csak az admin törölheti.',aCatBtn:'Kategória beállítása',aCatP:'Kategória neve',aCatDone:n=>`${n} szó kategóriája módosult`,aAddOrigT:'Új eredeti szó hozzáadása',aAddCustT:'Egyedi szó hozzáadása (nem kerül egyből az eredeti szavak közé)',aLosT:'Loadoutok',aLoSure:'Biztosan törlöd a loadoutot?',aTitle:'ADMIN',aLoginT:'Belépés e-mailes jóváhagyással',aReq:'Belépési kérés küldése',aSent:'Elküldtem a kérést az admin e-mail-címére. Nyisd meg a levelet ugyanebben a böngészőben, és fogadd el a belépést. A belépés 24 óráig érvényes.',aExpired:'A belépés lejárt (24 óra), kérj újat.',aLogout:'Kijelentkezés',aOrigT:'Eredeti szavak',aFilter:'Szűrés…',aRemove:'Kijelöltek kivétele',aCustT:'Mások egyedi szavai',aMove:'Áthelyezés az eredeti szavak közé',aPwT:'A titkos jelszó módosítása',aPwP:'Új jelszó (legalább 4 karakter)',aPwSave:'Mentés',aPwDone:'A jelszó módosult.',aMoved:n=>`${n} szó áthelyezve az eredeti szavak közé`,aRemoved:n=>`${n} szó kivéve`,colT:'Színek (csak a host állíthatja)',colL:'Bal oldali csapat',colR:'Jobb oldali csapat',colN:'Semleges kártyák',colX:'Fekete (bukó) kártya',colReset:'Alapszínek',nickT:'Becenév',nickP:'Becenév',hostT:'Szoba hosztolása',roomP:'Szoba neve',create:'Létrehozás',roomsT:'Nyilvános szobák',firstT:'Először játszol?',
  tut:'Útmutató',rul:'Szabályok',customB:'Egyedi szavak és loadoutok',swapB:'Csapatváltás',startB:'Játék indítása',startingB:'Indítás…',helpB:'Súgó',leaveB:'Kilépés',
  helpT:'Súgó – Kódnevek',close:'Bezár',back:'◄ Vissza',next:'Tovább ►',teamR:'BAL CSAPAT',teamB:'JOBB CSAPAT',viewB:'Tábla megtekintése',
  loT:'Szókészlet (loadout):',loNone:'Csak az eredeti szavak',onlyCustom:'csak egyedi',cwP:'Egy szavas nyom',
  cTitle:'Egyedi szavak',cLangT:'Nyelv',cAddT:'Szavak hozzáadása',cAddH:'Soronként egy szó, vagy vesszővel elválasztva',cAdd:'Hozzáadás',cListT:'Szavak',cAll:'Mind',cNone:'Semmi',
  cDel:'Kijelöltek törlése',cLoT:'Új loadout a kijelölt szavakból',cLoName:'Loadout neve',cLoPw:'Jelszó (a törléshez)',cLoDef:' Az eredeti szavak is benne vannak',cLoMake:'Loadout létrehozása',cLoList:'Loadoutok',cBack:'Vissza',
- cEmpty:'Még nincs szó.',noLo:'Még nincs loadout.',cDelLo:'Törlés',selN:n=>` · ${n} kijelölve`,loInfo:(n,d)=>`${n} szó${d?' + eredeti szavak':' (csak egyedi)'}`,
+ cEmpty:'Még nincs szó.',noLo:'Még nincs loadout.',cDelLo:'Törlés',selN:n=>` · ${n} kijelölve`,loInfo:(n,d)=>`${n} kijelölt szó${d?' + az összes eredeti':''}`,
  added:(n,m)=>`${n} új szó hozzáadva (${m} megadott)`,confirmDel:n=>`Biztosan törlöd a kijelölt ${n} szót?`,askPw:'Add meg a loadout jelszavát a törléshez:',loMade:'Loadout létrehozva!',nothingSel:'Előbb jelölj ki szavakat a listában.',
  noRooms:'Nincs nyilvános szoba – hosztolj egyet!',players:n=>`${n} játékos`,inGame:' · játékban',joinB:'Belépés',joinGameB:'Csatlakozás',roomGone:'A szoba megszűnt.',
  tn:['Bal','Jobb'],lobbyT:(a,n)=>`Lobby: ${a} (${n} játékos)`,teamLbl:(x,n)=>`${x?'Jobb':'Bal'} csapat (${n})`,you:'(te)',tagSpy:'[KÉMFŐNÖK]',spy:'KÉMFŐNÖK',guesser:'találgató',
@@ -160,13 +167,13 @@ hu:{
 <h4>AFK és kilépés</h4><ul><li>Inaktivitás miatt csak 20 perc után kerülsz ki a szobából, és utána is visszaléphetsz.</li><li>Ha a host kilép, a szoba új hostot kap.</li><li>Ha kémfőnökként kilépsz, abban a játékban nem léphetsz vissza (mert ismered a színeket); a játék végén újra csatlakozhatsz.</li></ul>`
 },
 en:{
- title:'CODENAMES',adminB:'Admin login',aTitle:'ADMIN',aLoginT:'Sign in with email approval',aReq:'Send login request',aSent:'I sent the request to the admin email. Open the email in this same browser and approve the login. The login lasts 24 hours.',aExpired:'The login expired (24 hours), please request a new one.',aLogout:'Log out',aOrigT:'Original words',aFilter:'Filter…',aRemove:'Remove selected',aCustT:"Other people's custom words",aMove:'Move into the original words',aPwT:'Change the secret password',aPwP:'New password (at least 4 characters)',aPwSave:'Save',aPwDone:'Password changed.',aMoved:n=>`${n} words moved into the original words`,aRemoved:n=>`${n} words removed`,colT:'Colours (host only)',colL:'Left team',colR:'Right team',colN:'Neutral cards',colX:'Black (losing) card',colReset:'Default colours',nickT:'Nickname',nickP:'Nickname',hostT:'Host a room',roomP:'Room name',create:'Create',roomsT:'Public rooms',firstT:'First time playing?',
+ title:'CODENAMES',adminB:'Admin login',oListT:'Original words (by category)',oFilter:'Filter…',catAll:'all',noCat:'No category',useAllT:'Also include all original words',selSum:(c,o)=>`Selected: ${c} custom + ${o} original words`,loView:'Words',allOrig:'all original words',cNote:'Only the admin can delete custom words.',aCatBtn:'Set category',aCatP:'Category name',aCatDone:n=>`${n} words recategorised`,aAddOrigT:'Add new original words',aAddCustT:'Add custom words (they do not go straight into the original words)',aLosT:'Loadouts',aLoSure:'Really delete the loadout?',aTitle:'ADMIN',aLoginT:'Sign in with email approval',aReq:'Send login request',aSent:'I sent the request to the admin email. Open the email in this same browser and approve the login. The login lasts 24 hours.',aExpired:'The login expired (24 hours), please request a new one.',aLogout:'Log out',aOrigT:'Original words',aFilter:'Filter…',aRemove:'Remove selected',aCustT:"Other people's custom words",aMove:'Move into the original words',aPwT:'Change the secret password',aPwP:'New password (at least 4 characters)',aPwSave:'Save',aPwDone:'Password changed.',aMoved:n=>`${n} words moved into the original words`,aRemoved:n=>`${n} words removed`,colT:'Colours (host only)',colL:'Left team',colR:'Right team',colN:'Neutral cards',colX:'Black (losing) card',colReset:'Default colours',nickT:'Nickname',nickP:'Nickname',hostT:'Host a room',roomP:'Room name',create:'Create',roomsT:'Public rooms',firstT:'First time playing?',
  tut:'Tutorial',rul:'Rules',customB:'Custom words & loadouts',swapB:'Switch team',startB:'Start game',startingB:'Starting…',helpB:'Help',leaveB:'Leave',
  helpT:'Help – Codenames',close:'Close',back:'◄ Back',next:'Next ►',teamR:'LEFT TEAM',teamB:'RIGHT TEAM',viewB:'View board',
  loT:'Word set (loadout):',loNone:'Original words only',onlyCustom:'custom only',cwP:'One-word clue',
  cTitle:'Custom words',cLangT:'Language',cAddT:'Add words',cAddH:'One word per line, or separated by commas',cAdd:'Add',cListT:'Words',cAll:'All',cNone:'None',
  cDel:'Delete selected',cLoT:'New loadout from the selected words',cLoName:'Loadout name',cLoPw:'Password (needed to delete it)',cLoDef:' Include the original words',cLoMake:'Create loadout',cLoList:'Loadouts',cBack:'Back',
- cEmpty:'No words yet.',noLo:'No loadouts yet.',cDelLo:'Delete',selN:n=>` · ${n} selected`,loInfo:(n,d)=>`${n} words${d?' + original words':' (custom only)'}`,
+ cEmpty:'No words yet.',noLo:'No loadouts yet.',cDelLo:'Delete',selN:n=>` · ${n} selected`,loInfo:(n,d)=>`${n} selected words${d?' + all original words':''}`,
  added:(n,m)=>`${n} new words added (${m} entered)`,confirmDel:n=>`Delete the ${n} selected words?`,askPw:'Enter the loadout password to delete it:',loMade:'Loadout created!',nothingSel:'Select some words in the list first.',
  noRooms:'No public rooms – host one!',players:n=>`${n} players`,inGame:' · in game',joinB:'Join',joinGameB:'Join game',roomGone:'The room no longer exists.',
  tn:['Left','Right'],lobbyT:(a,n)=>`Lobby: ${a} (${n} players)`,teamLbl:(x,n)=>`${x?'Right':'Left'} team (${n})`,you:'(you)',tagSpy:'[SPYMASTER]',spy:'SPYMASTER',guesser:'guesser',
@@ -208,7 +215,7 @@ const ERR=[['A szoba nem létezik','The room does not exist'],['Ez a név már f
  ['Most nem lehet tippelni','You cannot guess now'],['Most nem te találgatsz','It is not your turn to guess'],['már felfordították','That card is already flipped'],
  ['Most nem fejezhető be a kör','You cannot end the turn now'],['Most nem a te csapatod jön','It is not your team turn'],['Kémfőnökként léptél ki','You left as a spymaster, so you cannot rejoin until this game is over'],
  ['Hibás jelszó','Wrong password'],['A jelszó legalább 3','The password must have at least 3 characters'],['A loadout neve','The loadout name must be 1-30 characters'],['Jelölj ki legalább egy szót','Select at least one word'],
- ['legalább 25 egyedi szó','Without the original words you need at least 25 custom words'],['legfeljebb 500 szó','You can add at most 500 words at once'],['A loadout nem létezik','The loadout does not exist'],['Nincs jogosultság','No permission'],['Érvénytelen szín','Invalid colour'],['A jelszó legalább 4','The password must have at least 4 characters']];
+ ['legalább 25 kijelölt szó','Without all the original words you need at least 25 selected words'],['legfeljebb 500 szó','You can add at most 500 words at once'],['A loadout nem létezik','The loadout does not exist'],['Nincs jogosultság','No permission'],['Érvénytelen szín','Invalid colour'],['A jelszó legalább 4','The password must have at least 4 characters']];
 
 /* ============ 3. Nyelv, téma, feloldás, színek ============ */
 // A titkos jelszót NEM az oldal tartalmazza: a szerver ellenőrzi, és 24 órás tokent ad vissza.
@@ -238,8 +245,8 @@ function applyStatic(){
  $('lsw').style.display=UNL()?'flex':'none';$('gpw').style.display=UNL()?'none':'';
  document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l==L));
 }
-function setLang(l){
- L=(l=='en'&&UNL())?'en':'hu';localStorage.cn_lang=L;colBuilt=false;
+function setLang(l,force){   // force: a szoba nyelve (nem mentjük el a saját beállításba)
+ L=(l=='en'&&(force||UNL()))?'en':'hu';if(!force)localStorage.cn_lang=L;colBuilt=false;
  applyStatic();applyColors(vote.colors);lst();rerender();
  if(cur=='custom')renderCustom();
  if($('help').style.display=='flex')renderHelp();
@@ -249,7 +256,7 @@ $('gpw').onkeydown=async e=>{   // Enter: a szerver ellenőrzi a jelszót
  const {data,error}=await sb.rpc('cn_unlock',{p_password:v});
  if(!error&&data){localStorage.cn_ut=data;localStorage.cn_uat=Date.now();setLang('en')}
 };
-setInterval(()=>{if(L=='en'&&!UNL())setLang('hu');else applyStatic()},60000);   // 24 óra után újra be kell írni
+setInterval(()=>{if(!room&&L=='en'&&!UNL())setLang('hu');else applyStatic()},60000);   // 24 óra után újra be kell írni
 
 /* ============ 4. Segédek és állapot ============ */
 function $(i){return document.getElementById(i)}
@@ -261,6 +268,7 @@ let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='
 function view(id){
  if(cur!=id){cur=id;lastSig=''}
  ['menu','lobby','game','custom','admin'].forEach(s=>$(s).style.display=s==id?'flex':'none');
+ $('langbox').style.display=(id=='lobby'||id=='game'||(id=='custom'&&room))?'none':'';   // szobában nem váltható a nyelv/kinézet
  if(id!='game'){$('end').style.display='none';hideEnd=false;endSig=''}
 }
 const nick=()=>{const n=$('nick').value.trim()||(L=='en'?'Player':'Játékos')+Math.floor(Math.random()*900+100);localStorage.nick=n;return n};
@@ -282,7 +290,7 @@ function enter(id){
  pi=setInterval(poll,800);poll();
 }
 async function leave(m){
- const r=room;room=null;inCustom=false;localStorage.removeItem('room');clearInterval(hb);clearInterval(pi);vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);
+ const r=room;room=null;inCustom=false;localStorage.removeItem('room');clearInterval(hb);clearInterval(pi);vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);setLang(localStorage.cn_lang||'hu');
  if(r)await sb.rpc('cn_leave',{p_room:r,p_player:me});
  view('menu');if(m)alert(m);lst();
 }
@@ -299,7 +307,9 @@ async function poll(){
   sb.rpc('cn_vote_info',{p_room:room})]);
  if(!room||my!=seq||busy>0)return;
  if(error){$('hint').textContent=error.message;return}
- vote=sk||vote;skips=vote.skips;if(!colHold)applyColors(vote.colors);
+ vote=sk||vote;skips=vote.skips;
+ if(vote.lang&&vote.lang!=L)setLang(vote.lang,true);   // a szoba nyelve és kinézete kötelező mindenkinek
+ if(!colHold)applyColors(vote.colors);
  const r=s.room;
  if(!r)return leave(t('roomGone'));
  mp=s.players.find(p=>p.player_id==me);
@@ -364,7 +374,7 @@ const COLK=[['l','colL'],['r','colR'],['n','colN'],['x','colX']];
 function buildColRows(){
  colBuilt=true;const m={...defColors(),...(vote.colors||{})};colCur={...m};
  $('colrows').innerHTML=COLK.map(([k,lb])=>{const v=fromHex(m[k]);
-  return `<div class="colrow"><b>${t(lb)}</b><span class="sw" id="sw${k}" style="background:${m[k]}"></span>${['R','G','B'].map((ch,i)=>`<label>${ch}<input type="range" min="0" max="255" value="${v[i]}" data-k="${k}"></label>`).join('')}<code id="hx${k}">${m[k]}</code></div>`}).join('');
+  return `<div class="colrow"><b>${t(lb)}</b><span class="sw" id="sw${k}" style="background:${m[k]}"></span>${['R','G','B'].map((ch,i)=>`<label>${ch}<input type="range" min="0" max="255" value="${v[i]}" data-k="${k}" data-c="${i}"></label>`).join('')}<code id="hx${k}">${m[k]}</code></div>`}).join('');
 }
 $('colrows').oninput=e=>{   // húzás közben azonnal látszik, mentés az elengedéskor
  const k=e.target.dataset.k;if(!k)return;colHold=true;
@@ -439,40 +449,64 @@ $('grid').onclick=e=>{
  });
 };
 
-/* ============ 9. Egyedi szavak és loadoutok ============ */
-let cLang=L,cWords=[],cSel=new Set(),cLos=[];
-function openCustom(){inCustom=true;cLang=L;cSel.clear();$('clang').value=cLang;view('custom');loadCustom()}
+/* ============ 9. Szó-válogató kártyák (egyedi és eredeti szavak) ============ */
+const setTile=(x,on,set)=>{x.classList.toggle('on',on);on?set.add(x.dataset.k):set.delete(x.dataset.k)};
+const catCount=d=>{const ws=[...d.querySelectorAll('.wc')];d.querySelector('summary small').textContent=ws.filter(x=>x.classList.contains('on')).length+'/'+ws.length};
+function bindPicker(el,getSet,onChange){   // kártya-kijelölés: kattintásra be/ki, kategóriánként "mind" gombbal
+ el.onclick=e=>{
+  const b=e.target.closest('[data-cat]');
+  if(b){e.preventDefault();const d=b.closest('details'),tl=[...d.querySelectorAll('.wc')],all=tl.every(x=>x.classList.contains('on'));tl.forEach(x=>setTile(x,!all,getSet()));catCount(d);onChange();return}
+  const x=e.target.closest('.wc');if(!x)return;
+  setTile(x,!x.classList.contains('on'),getSet());const d=x.closest('details');if(d)catCount(d);onChange();
+ };
+}
+const flatHtml=(items,sel)=>items.map(w=>`<div class="wc${sel.has(String(w.id))?' on':''}" data-k="${w.id}">${esc(w.word)}</div>`).join('');
+function catsHtml(items,sel,f){
+ const cats={};items.forEach(o=>{if(!f||o.w.toLowerCase().includes(f)){const c=o.c||t('noCat');(cats[c]=cats[c]||[]).push(o.w)}});
+ return Object.entries(cats).map(([c,ws])=>`<details class="cat"${f?' open':''}><summary><span>${esc(c)}</span><small>${ws.filter(w=>sel.has(w)).length}/${ws.length}</small><button type="button" class="mini" data-cat>${t('catAll')}</button></summary><div class="wl">${ws.map(w=>`<div class="wc${sel.has(w)?' on':''}" data-k="${esc(w)}">${esc(w)}</div>`).join('')}</div></details>`).join('')||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
+}
+const loRows=(list,del)=>list.map(l=>`<div class="room"><b>${esc(l.name)}</b><span>${t('loInfo',l.n,l.use_default)}</span><button onclick="viewLo('${l.id}')">${t('loView')}</button><button onclick="${del}('${l.id}')">${t('cDelLo')}</button></div>`).join('')||`<p class="hint" style="margin:8px">${t('noLo')}</p>`;
+const wordsOf=el=>el.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+async function viewLo(id){   // a loadout összes szavának megnézése (egyedi + kiválasztott eredeti)
+ const d=await rpc('cn_loadout_words',{p_id:id,p_token:TOK()});if(!d||d===true)return;
+ $('lovt').textContent=`${d.name} · ${d.custom.length+d.orig.length}${d.use_default?' + '+t('allOrig'):''}`;
+ $('lovb').innerHTML=d.custom.map(w=>`<div class="wc ro cu">${esc(w)}</div>`).join('')+d.orig.map(w=>`<div class="wc ro">${esc(w)}</div>`).join('');
+ $('lov').style.display='flex';
+}
+
+/* ============ 9a. Egyedi szavak és loadoutok ============ */
+let cLang=L,cWords=[],cOrig=[],cLos=[],cSel=new Set(),oSel=new Set(),useAll=false;
+function openCustom(){inCustom=true;cLang=L;cSel.clear();oSel.clear();useAll=false;view('custom');loadCustom()}
 function closeCustom(){
  inCustom=false;
  if(room){view(lastR&&lastR.status=='playing'&&gs?'game':'lobby');loAt=0;rerender();poll()}else view('menu');
 }
 async function loadCustom(){
- $('clang').style.display=UNL()?'':'none';
- const [w,l]=await Promise.all([sb.rpc('cn_custom_list',{p_lang:cLang,p_token:TOK()}),sb.rpc('cn_loadout_list',{p_lang:cLang,p_token:TOK()})]);
- cWords=w.data||[];cLos=l.data||[];
- const ids=new Set(cWords.map(x=>x.id));[...cSel].forEach(i=>{if(!ids.has(i))cSel.delete(i)});
+ $('clang').style.display=UNL()&&!room?'':'none';$('clang').value=cLang;
+ const [w,l,o]=await Promise.all([sb.rpc('cn_custom_list',{p_lang:cLang,p_token:TOK()}),sb.rpc('cn_loadout_list',{p_lang:cLang,p_token:TOK()}),sb.rpc('cn_original_words',{p_lang:cLang,p_token:TOK()})]);
+ cWords=w.data||[];cLos=l.data||[];cOrig=o.data||[];
+ const ids=new Set(cWords.map(x=>String(x.id)));[...cSel].forEach(i=>{if(!ids.has(i))cSel.delete(i)});
  renderCustom();
 }
+const updSel=()=>{$('csel').textContent=t('selN',cSel.size);$('osel').textContent=t('selN',oSel.size);$('lsum').textContent=t('selSum',cSel.size,oSel.size)};
 function renderCustom(){
- $('cl').innerHTML=cWords.map(w=>`<label class="cw"><input type="checkbox" data-id="${w.id}"${cSel.has(w.id)?' checked':''}>${esc(w.word)}</label>`).join('')||`<p class="hint" style="margin:6px">${t('cEmpty')}</p>`;
- $('csel').textContent=t('selN',cSel.size);
- $('clos').innerHTML=cLos.map(l=>`<div class="room"><b>${esc(l.name)}</b><span>${t('loInfo',l.n,l.use_default)}</span><button onclick="delLo('${l.id}')">${t('cDelLo')}</button></div>`).join('')||`<p class="hint" style="margin:6px">${t('noLo')}</p>`;
+ $('cl').innerHTML=flatHtml(cWords,cSel)||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
+ $('ol').innerHTML=catsHtml(cOrig,oSel,$('ofilter').value.trim().toLowerCase());
+ $('clos').innerHTML=loRows(cLos,'delLo');
+ $('odef').classList.toggle('on',useAll);$('odef').textContent=(useAll?'✓ ':'')+t('useAllT');
+ updSel();
 }
-$('cl').onchange=e=>{const id=+e.target.dataset.id;if(!id)return;e.target.checked?cSel.add(id):cSel.delete(id);$('csel').textContent=t('selN',cSel.size)};
-function selAll(on){cSel.clear();if(on)cWords.forEach(w=>cSel.add(w.id));renderCustom()}
+bindPicker($('cl'),()=>cSel,updSel);bindPicker($('ol'),()=>oSel,updSel);
+$('ofilter').oninput=()=>{$('ol').innerHTML=catsHtml(cOrig,oSel,$('ofilter').value.trim().toLowerCase())};
 async function addWords(){
- const arr=$('cadd').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);if(!arr.length)return;
+ const arr=wordsOf($('cadd'));if(!arr.length)return;
  const n=await rpc('cn_custom_add',{p_lang:cLang,p_words:arr,p_token:TOK()});
  if(n!==null){$('cadd').value='';alert(t('added',n===true?0:n,arr.length));loadCustom()}
 }
-async function delWords(){
- if(!cSel.size||!confirm(t('confirmDel',cSel.size)))return;
- if(await rpc('cn_custom_delete',{p_ids:[...cSel],p_token:TOK()})!==null){cSel.clear();loadCustom()}
-}
 async function makeLo(){
- if(!cSel.size){alert(t('nothingSel'));return}
- const ok=await rpc('cn_loadout_create',{p_lang:cLang,p_name:$('lon').value,p_password:$('lopw').value,p_use_default:$('lodef').checked,p_word_ids:[...cSel],p_token:TOK()});
- if(ok){$('lon').value='';$('lopw').value='';cSel.clear();alert(t('loMade'));loadCustom()}
+ if(!cSel.size&&!oSel.size){alert(t('nothingSel'));return}
+ const ok=await rpc('cn_loadout_create',{p_lang:cLang,p_name:$('lon').value,p_password:$('lopw').value,p_use_default:useAll,p_word_ids:[...cSel].map(Number),p_orig_words:[...oSel],p_token:TOK()});
+ if(ok){$('lon').value='';$('lopw').value='';cSel.clear();oSel.clear();alert(t('loMade'));loadCustom()}
 }
 async function delLo(id){
  const pw=prompt(t('askPw'));if(pw===null)return;
@@ -481,10 +515,10 @@ async function delLo(id){
 
 /* ============ 9b. Admin: belépés e-mailes jóváhagyással (24 óra) ============ */
 const ADMIN_EMAIL='zeteny070822@gmail.com';
-let aLang='hu',aOrig=[],aCust=[],aSel=new Set(),aSel2=new Set(),fromLink=/access_token|type=magiclink/.test(location.hash);
-function openAdmin(){inCustom=true;view('admin');checkAdmin()}
+let aLang='hu',aOrig=[],aCust=[],aLos=[],aSel=new Set(),aSel2=new Set(),fromLink=/access_token|type=magiclink/.test(location.hash);
+function openAdmin(){inCustom=true;view('admin');$('alang').value=aLang;checkAdmin()}
 function closeAdmin(){inCustom=false;view('menu')}
-function showAdmin(on){$('alogin').style.display=on?'none':'';$('apanel').style.display=on?'':'none'}
+function showAdmin(on){['alogin'].forEach(i=>$(i).style.display=on?'none':'');$('apanel').style.display=on?'':'none';$('alang').style.display=on?'':'none';$('alogout').style.display=on?'':'none'}
 async function checkAdmin(){
  const {data:{session}}=await sb.auth.getSession();
  if(session&&(session.user.email||'').toLowerCase()==ADMIN_EMAIL){
@@ -501,39 +535,49 @@ async function adminRequest(){
 }
 async function adminLogout(){await sb.auth.signOut();adminOn=false;showAdmin(false);if(L=='en'&&!UNL())setLang('hu');else applyStatic()}
 async function loadAdmin(){
- const [o,c]=await Promise.all([sb.rpc('cn_admin_words_list',{p_lang:aLang}),sb.rpc('cn_custom_list',{p_lang:aLang,p_token:null})]);
+ const [o,c,l]=await Promise.all([sb.rpc('cn_original_words',{p_lang:aLang,p_token:null}),sb.rpc('cn_custom_list',{p_lang:aLang,p_token:null}),sb.rpc('cn_loadout_list',{p_lang:aLang,p_token:null})]);
  if(o.error){alert(tr(o.error.message));checkAdmin();return}
- aOrig=o.data||[];aCust=c.data||[];renderAdmin();
+ aOrig=o.data||[];aCust=c.data||[];aLos=l.data||[];renderAdmin();
 }
+const updAdmin=()=>{$('aocnt').textContent=` · ${aOrig.length}${aSel.size?` (${aSel.size} ✓)`:''}`;$('accnt').textContent=` · ${aCust.length}${aSel2.size?` (${aSel2.size} ✓)`:''}`};
 function renderAdmin(){
- const f=$('afilter').value.trim().toLowerCase();
- $('aol').innerHTML=aOrig.filter(w=>!f||w.toLowerCase().includes(f)).map(w=>`<label class="cw"><input type="checkbox" data-w="${esc(w)}"${aSel.has(w)?' checked':''}>${esc(w)}</label>`).join('');
- $('aocnt').textContent=` · ${aOrig.length}`;
- $('acl').innerHTML=aCust.map(w=>`<label class="cw"><input type="checkbox" data-id="${w.id}"${aSel2.has(w.id)?' checked':''}>${esc(w.word)}</label>`).join('')||`<p class="hint" style="margin:6px">${t('cEmpty')}</p>`;
- $('accnt').textContent=` · ${aCust.length}`;
+ $('aol').innerHTML=catsHtml(aOrig,aSel,$('afilter').value.trim().toLowerCase());
+ $('acl').innerHTML=flatHtml(aCust,aSel2)||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
+ $('alos').innerHTML=loRows(aLos,'adminDelLo');
+ $('acats').innerHTML=[...new Set(aOrig.map(o=>o.c).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+ updAdmin();
 }
-$('aol').onchange=e=>{const w=e.target.dataset.w;if(w===undefined)return;e.target.checked?aSel.add(w):aSel.delete(w)};
-$('acl').onchange=e=>{const id=+e.target.dataset.id;if(!id)return;e.target.checked?aSel2.add(id):aSel2.delete(id)};
-function aSelAll(on){const f=$('afilter').value.trim().toLowerCase();aOrig.filter(w=>!f||w.toLowerCase().includes(f)).forEach(w=>on?aSel.add(w):aSel.delete(w));renderAdmin()}
+bindPicker($('aol'),()=>aSel,updAdmin);bindPicker($('acl'),()=>aSel2,updAdmin);
 async function adminAdd(){
- const arr=$('aadd').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);if(!arr.length)return;
- const n=await rpc('cn_admin_words_add',{p_lang:aLang,p_words:arr});
+ const arr=wordsOf($('aadd'));if(!arr.length)return;
+ const n=await rpc('cn_admin_words_add',{p_lang:aLang,p_words:arr,p_category:$('aaddcat').value.trim()||null});
  if(n!==null){$('aadd').value='';alert(t('added',n===true?0:n,arr.length));loadAdmin()}
+}
+async function adminAddCustom(){
+ const arr=wordsOf($('aaddc'));if(!arr.length)return;
+ const n=await rpc('cn_custom_add',{p_lang:aLang,p_words:arr,p_token:null});
+ if(n!==null){$('aaddc').value='';alert(t('added',n===true?0:n,arr.length));loadAdmin()}
 }
 async function adminRemove(){
  if(!aSel.size||!confirm(t('confirmDel',aSel.size)))return;
  const n=await rpc('cn_admin_words_remove',{p_lang:aLang,p_words:[...aSel]});
  if(n!==null){aSel.clear();alert(t('aRemoved',n===true?0:n));loadAdmin()}
 }
+async function adminCat(){
+ if(!aSel.size)return;
+ const n=await rpc('cn_admin_words_set_category',{p_lang:aLang,p_words:[...aSel],p_category:$('acat').value.trim()||null});
+ if(n!==null){aSel.clear();alert(t('aCatDone',n===true?0:n));loadAdmin()}
+}
 async function adminMove(){
  if(!aSel2.size)return;
- const n=await rpc('cn_admin_move_custom',{p_ids:[...aSel2]});
+ const n=await rpc('cn_admin_move_custom',{p_ids:[...aSel2].map(Number),p_category:$('amovecat').value.trim()||null});
  if(n!==null){aSel2.clear();alert(t('aMoved',n===true?0:n));loadAdmin()}
 }
 async function adminDelCustom(){
  if(!aSel2.size||!confirm(t('confirmDel',aSel2.size)))return;
- if(await rpc('cn_custom_delete',{p_ids:[...aSel2],p_token:null})!==null){aSel2.clear();loadAdmin()}
+ if(await rpc('cn_custom_delete',{p_ids:[...aSel2].map(Number)})!==null){aSel2.clear();loadAdmin()}
 }
+async function adminDelLo(id){if(confirm(t('aLoSure'))&&await rpc('cn_admin_loadout_delete',{p_id:id}))loadAdmin()}
 async function adminPw(){
  const v=$('apw').value;if(!v)return;
  if(await rpc('cn_admin_set_unlock_password',{p_new:v})){$('apw').value='';alert(t('aPwDone'))}
