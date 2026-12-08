@@ -272,12 +272,13 @@ let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='
     lastS=null,lastR=null,busy=0,seq=0,pendingFlip=-1,inCustom=false,loList=[],loAt=0,adminOn=false,colBuilt=false,colHold=false,colCur=null,
     chatMsgs=[],chatLast=0,chatPend=[],chatUnread=0,chatOpen=false,chatInit=false,chatSig='';
 function view(id){
- if(cur!=id){cur=id;lastSig=''}
+ const changed=cur!=id;
+ if(changed){cur=id;lastSig=''}
  ['menu','lobby','game','custom','admin'].forEach(s=>$(s).classList.toggle('on',s==id));
  document.body.classList.toggle('ingame',id=='game');
  if(id!='game'){$('end').style.display='none';hideEnd=false;endSig='';chatOpen=false;$('gchat').classList.remove('open')}
  $('langbox').style.display=(id=='lobby'||id=='game'||(id=='custom'&&room))?'none':'';   // szobában nem váltható a nyelv/kinézet
- closeDrawer();buildBar();
+ if(changed){closeDrawer();buildBar()}   // a menü csak nézetváltáskor zárul be, a másodpercenkénti frissítés nem bántja
 }
 const nick=()=>{const n=$('nick').value.trim()||(L=='en'?'Player':'Játékos')+Math.floor(Math.random()*900+100);localStorage.nick=n;return n};
 async function rpc(f,a){const {data,error}=await sb.rpc(f,a);if(error){if(error.message.includes('Nincs jogosultság')&&cur=='admin'){checkAdmin();return null}alert(tr(error.message));return null}return data??true}
@@ -288,7 +289,8 @@ const BARF={tut:()=>openHelp('tut'),rul:()=>openHelp('rul'),custom:()=>openCusto
 const closeDrawer=()=>$('drawer').classList.remove('open');
 function buildBar(){
  const h=(BAR[cur]||[]).map(k=>`<button data-a="${k}">${t(BARL[k])}</button>`).join('');
- $('barlinks').innerHTML=h;$('drawer').innerHTML=h;$('brand').textContent=t('title');
+ if($('barlinks').innerHTML!==h){$('barlinks').innerHTML=h;$('drawer').innerHTML=h}   // csak változáskor cseréli a gombokat
+ $('brand').textContent=t('title');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){closeDrawer();BARF[b.dataset.a]()}});
 applyStatic();view('menu');
