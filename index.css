@@ -310,3 +310,15 @@ body.pink #help .dlg{border:0;border-radius:0}
   #lobby.on{padding-bottom:190px}
   #lobar button{flex:1 1 calc(50% - 14px)}
 }
+
+/* 15 ---------- Chat: válasz egy üzenetre ---------- */
+.cm .cr{margin-left:auto;min-height:0;padding:0 8px;font-size:12px;box-shadow:none}
+.cq{margin:2px 0 5px;padding:3px 8px;border-left:4px solid var(--mid);background:rgba(0,0,0,.07);font-size:13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm.hl{outline:3px solid #ffd24d}
+.replybar{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 10px;background:#fff;border-left:4px solid var(--title);font-size:14px}
+.replybar:empty{display:none}
+.replybar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.replybar .mini{margin-left:0}
+body.pink .cq{border-left-color:#c13584;background:rgba(193,53,132,.1);border-radius:6px}
+body.pink .replybar{border-left-color:#c13584;border-radius:12px}
+body.pink .cm .cr{min-height:0;padding:0 12px;font-size:12px}
