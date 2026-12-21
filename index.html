@@ -34,6 +34,7 @@
  <div id="colcard" class="card a-colors" style="display:none"><h3 data-t="colT"></h3><div id="colrows"></div>
   <div class="row"><button onclick="resetColors()" data-t="colReset"></button></div></div>
  <div id="chatL" class="card chatbox a-chat"><h3 data-t="chatT"></h3><div class="chatlog sunk"></div>
+  <div class="chatwarn"></div>
   <div class="replybar"></div>
   <form class="chatin" onsubmit="sendChat(this);return false"><input maxlength="300" data-p="chatP" autocomplete="off"><button type="submit" data-t="chatSend"></button></form></div>
  <!-- Rögzített gombsor: az indítás bal lent, nem csúszik el, ha új játékos lép be -->
@@ -53,7 +54,8 @@
    <div class="wbody"><div class="big" id="nb">0</div><div id="mb"></div></div></div>
   <div class="win" id="gchat"><div class="wt"><span data-t="chatT"></span><button id="chatx" class="mini" onclick="toggleChat(false)" data-t="close"></button></div>
    <div class="wbody"><div class="chatlog sunk"></div>
-    <div class="replybar"></div>
+    <div class="chatwarn"></div>
+  <div class="replybar"></div>
   <form class="chatin" onsubmit="sendChat(this);return false"><input maxlength="300" data-p="chatP" autocomplete="off"><button type="submit" data-t="chatSend"></button></form></div></div>
  </div>
 </div>
@@ -88,7 +90,7 @@
    <input id="afilter" data-p="aFilter" oninput="renderAdmin()" style="width:100%;margin-bottom:8px">
    <div id="aol" class="sunk"></div>
    <div class="row"><button onclick="adminRemove()" data-t="aRemove"></button>
-    <input id="acat" list="acats" data-p="aCatP"><button onclick="adminCat()" data-t="aCatBtn"></button></div>
+    <input id="acat" list="acats" data-p="aCatP"><button onclick="adminCat('add')" data-t="aCatAdd"></button><button onclick="adminCat('remove')" data-t="aCatDel"></button><button onclick="adminCat('set')" data-t="aCatBtn"></button></div>
    <datalist id="acats"></datalist></div>
   <div class="card"><h3 data-t="aAddOrigT"></h3><textarea id="aadd" data-p="cAddH"></textarea>
    <div class="row"><input id="aaddcat" list="acats" data-p="aCatP"><button onclick="adminAdd()" data-t="cAdd"></button></div></div>
@@ -120,6 +122,11 @@
   <div class="row" style="justify-content:flex-end"><button onclick="closeHelp()" data-t="close"></button></div>
  </div></div></div>
 
+<div id="tip"></div>
+<!-- ===== Csatlakozás előtt: ki melyik csapatban van ===== -->
+<div id="jv" class="modal"><div class="win dlg wide"><div class="wt"><span id="jvt"></span></div>
+ <div class="wbody"><div id="jvb"></div><div class="row"><button onclick="$('jv').style.display='none'" data-t="close"></button></div></div></div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ============ 1. Beállítás ============ */
@@ -131,7 +138,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const MINI='<div class="mini-board">'+[...'rbnrbnxrbrbnrbnrbrnbnrbrn'].map(c=>`<i class="c-${c}"></i>`).join('')+'</div>';
 const T={
 hu:{
- title:'KÓDNEVEK',adminB:'Admin belépés',chatT:'Chat',chatP:'Írj üzenetet…',chatSend:'Küldés',chatEmpty:'Még nincs üzenet. Köszönj be!',chatReply:'Válasz',loEdit:'Szerkesztés',askPwEdit:'Add meg a loadout jelszavát a szerkesztéshez:',cLoEditT:'Loadout szerkesztése',cLoSave:'Módosítások mentése',cLoCancel:'Mégse',cLoNewPw:'Új jelszó (üresen hagyva a régi marad)',loSaved:'A loadout módosítva.',oListT:'Eredeti szavak (kategóriánként)',oFilter:'Szűrés…',catAll:'mind',noCat:'Kategória nélkül',useAllT:'Az összes eredeti szó is bekerül',selSum:(c,o)=>`Kijelölve: ${c} egyedi + ${o} eredeti szó`,loView:'Szavak',allOrig:'az összes eredeti szó',cNote:'Az egyedi szavakat csak az admin törölheti.',aCatBtn:'Kategória beállítása',aCatP:'Kategória neve',aCatDone:n=>`${n} szó kategóriája módosult`,aAddOrigT:'Új eredeti szó hozzáadása',aAddCustT:'Egyedi szó hozzáadása (nem kerül egyből az eredeti szavak közé)',aLosT:'Loadoutok',aLoSure:'Biztosan törlöd a loadoutot?',aTitle:'ADMIN',aLoginT:'Belépés e-mailes jóváhagyással',aReq:'Belépési kérés küldése',aSent:'Elküldtem a kérést az admin e-mail-címére. Nyisd meg a levelet ugyanebben a böngészőben, és fogadd el a belépést. A belépés 24 óráig érvényes.',aExpired:'A belépés lejárt (24 óra), kérj újat.',aLogout:'Kijelentkezés',aOrigT:'Eredeti szavak',aFilter:'Szűrés…',aRemove:'Kijelöltek kivétele',aCustT:'Mások egyedi szavai',aMove:'Áthelyezés az eredeti szavak közé',aPwT:'A titkos jelszó módosítása',aPwP:'Új jelszó (legalább 4 karakter)',aPwSave:'Mentés',aPwDone:'A jelszó módosult.',aMoved:n=>`${n} szó áthelyezve az eredeti szavak közé`,aRemoved:n=>`${n} szó kivéve`,colT:'Színek (csak a host állíthatja)',colL:'Bal oldali csapat',colR:'Jobb oldali csapat',colN:'Semleges kártyák',colX:'Fekete (bukó) kártya',colReset:'Alapszínek',nickT:'Becenév',nickP:'Becenév',hostT:'Szoba hosztolása',roomP:'Szoba neve',create:'Létrehozás',roomsT:'Nyilvános szobák',firstT:'Először játszol?',
+ title:'KÓDNEVEK',adminB:'Admin belépés',chatT:'Chat',chatP:'Írj üzenetet…',chatSend:'Küldés',chatEmpty:'Még nincs üzenet. Köszönj be!',chatReply:'Válasz',chatSpyLobby:'Figyelem: kémfőnökként a játék alatt nem írhatsz a chatbe.',chatSpyOff:'Kémfőnökként a játék alatt nem írhatsz a chatbe.',clueLetters:'A nyom csak betűkből állhat (egy szó, legalább 2 betű).',joinTeam:x=>`Csatlakozás: ${x?'jobb':'bal'} csapat`,joinPick:'Nézd meg, kik vannak a csapatokban, és válaszd ki, melyikhez csatlakozol:',backB:'Vissza a szobába',aCatAdd:'Kategória hozzáadása',aCatDel:'Kategória levétele',loEdit:'Szerkesztés',askPwEdit:'Add meg a loadout jelszavát a szerkesztéshez:',cLoEditT:'Loadout szerkesztése',cLoSave:'Módosítások mentése',cLoCancel:'Mégse',cLoNewPw:'Új jelszó (üresen hagyva a régi marad)',loSaved:'A loadout módosítva.',oListT:'Eredeti szavak (kategóriánként)',oFilter:'Szűrés…',catAll:'mind',noCat:'Kategória nélkül',useAllT:'Az összes eredeti szó is bekerül',selSum:(c,o)=>`Kijelölve: ${c} egyedi + ${o} eredeti szó`,loView:'Szavak',allOrig:'az összes eredeti szó',cNote:'Az egyedi szavakat csak az admin törölheti.',aCatBtn:'Kategória cseréje (csak ez marad)',aCatP:'Kategória neve',aCatDone:n=>`${n} szó kategóriája módosult`,aAddOrigT:'Új eredeti szó hozzáadása',aAddCustT:'Egyedi szó hozzáadása (nem kerül egyből az eredeti szavak közé)',aLosT:'Loadoutok',aLoSure:'Biztosan törlöd a loadoutot?',aTitle:'ADMIN',aLoginT:'Belépés e-mailes jóváhagyással',aReq:'Belépési kérés küldése',aSent:'Elküldtem a kérést az admin e-mail-címére. Nyisd meg a levelet ugyanebben a böngészőben, és fogadd el a belépést. A belépés 24 óráig érvényes.',aExpired:'A belépés lejárt (24 óra), kérj újat.',aLogout:'Kijelentkezés',aOrigT:'Eredeti szavak',aFilter:'Szűrés…',aRemove:'Kijelöltek kivétele',aCustT:'Mások egyedi szavai',aMove:'Áthelyezés az eredeti szavak közé',aPwT:'A titkos jelszó módosítása',aPwP:'Új jelszó (legalább 4 karakter)',aPwSave:'Mentés',aPwDone:'A jelszó módosult.',aMoved:n=>`${n} szó áthelyezve az eredeti szavak közé`,aRemoved:n=>`${n} szó kivéve`,colT:'Színek (csak a host állíthatja)',colL:'Bal oldali csapat',colR:'Jobb oldali csapat',colN:'Semleges kártyák',colX:'Fekete (bukó) kártya',colReset:'Alapszínek',nickT:'Becenév',nickP:'Becenév',hostT:'Szoba hosztolása',roomP:'Szoba neve',create:'Létrehozás',roomsT:'Nyilvános szobák',firstT:'Először játszol?',
  tut:'Útmutató',rul:'Szabályok',customB:'Egyedi szavak és loadoutok',swapB:'Csapatváltás',startB:'Játék indítása',startingB:'Indítás…',helpB:'Súgó',leaveB:'Kilépés',
  helpT:'Súgó – Kódnevek',close:'Bezár',back:'◄ Vissza',next:'Tovább ►',teamR:'BAL CSAPAT',teamB:'JOBB CSAPAT',viewB:'Tábla megtekintése',
  loT:'Szókészlet (loadout):',loNone:'Csak az eredeti szavak',onlyCustom:'csak egyedi',cwP:'Egy szavas nyom',
@@ -147,8 +154,8 @@ hu:{
  gameT:a=>'Kódnevek – '+a,roleLine:(sp,tm)=>`${sp?'kémfőnök':'találgató'} · ${tm?'jobb':'bal'}`,onTurn:'◄ KÖRÖN',skipTag:'[passz]',
  winner:x=>`A ${x?'JOBB':'BAL'} CSAPAT NYERT!`,clueWait:x=>`${x?'A jobb':'A bal'} kémfőnök nyomot ad…`,
  clueLine:(w,num,left)=>`NYOM: <b>${w}</b> – ${num} &nbsp;(még ${left} tipp)`,
- guessHint:(need,n)=>`Jelölj meg egy vagy több lapot. Ha egy lapra ${need} jelölés gyűlt (zöld keret), az egyik jelölő még egyszer rákattint a felfordításhoz. Kör befejezése: ${n>1?need+' szavazat':'egy gombnyomás'}.`,
- sendClue:'Nyom küldése',endTurn:(n,sk,need,v)=>`Kör befejezése${n>1?` – szavazás ${sk}/${need}${v?' ✓':''}`:''}`,clearMk:n=>`Jelöléseim törlése (${n})`,newGame:'Új játék',toLobby:'Vissza a lobbiba',
+ guessHint:(need,n,left)=>`Jelölj meg egy vagy több lapot. Felfordításhoz ${n>1?`a találgatók több mint fele kell (${need}/${n})`:'a te jelölésed kell'}, utána az egyik jelölő még egyszer rákattint (zöld keret). ${left==1?'Ez a +1 tipp: a kört most be lehet fejezni (ugyanennyi szavazat + megerősítés).':'A kört csak a +1 tippnél lehet befejezni.'}`,
+ sendClue:'Nyom küldése',endTurn:(n,sk,need,v)=>`Kör befejezése – ${sk}/${need}${v?(sk>=need?' · nyomd meg még egyszer!':' ✓'):''}`,clearMk:n=>`Jelöléseim törlése (${n})`,newGame:'Új játék',toLobby:'Vissza a lobbiba',
  win:'Győzelem',lose:'Vereség',winH:'NYERTETEK!',loseH:'VESZTETTETEK!',
  blkWin:'Az ellenfél a fekete lapot (☠) fordította fel.',blkLose:'A csapatotok a fekete lapot (☠) fordította fel.',allWin:'Megtaláltátok az összes lapotokat.',allLose:'Az ellenfél megtalálta az összes lapját.',
  clueOnBoard:'A nyom nem lehet a táblán lévő szó',
@@ -156,24 +163,25 @@ hu:{
   ['Mi a cél?',`<p>Két csapat játszik: <b class="team-red">bal</b> és <b class="team-blue">jobb</b> (alapból piros és kék; a színeket a host állíthatja a lobbyban). A táblán 25 szó van, mindegyik mögött titkos szín.</p><p>Az nyer, aki előbb megtalálja <b>az összes saját színű lapját</b>.</p>`],
   ['A kártyák',`${MINI}<ul><li><b>9</b> lapja van a kezdő csapatnak, <b>8</b> a másiknak</li><li><b>7 semleges</b> lap</li><li><b>1 fekete (☠) lap</b>: aki felfordítja, azonnal veszít</li></ul>`],
   ['Szerepek',`<p><b>Kémfőnök</b> (csapatonként egy): látja a lapok színét és nyomot ad. Tippelni nem tud.</p><p><b>Találgatók</b> (a csapat többi tagja): nem látják a színeket, a nyom alapján keresik a saját lapjaikat.</p>`],
-  ['Nyomadás',`<p>A kémfőnök <b>egy szavas nyomot</b> és egy <b>számot</b> ad. A szám azt mutatja, hány lapra gondol a nyommal.</p><p>A nyom nem lehet a táblán lévő szó. A csapatnak <b>szám + 1</b> tippje van.</p>`],
-  ['Tippelés: jelölés és megerősítés',`<p>Kattints egy lapra: ezzel <b>jelölöd</b>, hogy szerinted az lehet a jó (sárga szám a sarkán, szaggatott keret a te jelölésed körül). <b>Több lapot is</b> megjelölhetsz, újabb kattintással visszavonod.</p><p>Ha egy lapra elég jelölés gyűlt (a csapat <b>fele</b>, felfelé kerekítve; egy találgatónál 1), <b>zöld keretet</b> kap. Ekkor az egyik jelölő <b>még egyszer rákattint</b>, és csak ekkor fordul fel, így mindenki látja, mire szavaztatok. A „Jelöléseim törlése" gombbal minden jelölésed eltűnik.</p>`],
-  ['Felfordítás után',`<ul><li><b>Saját színű lap:</b> mehet tovább a tippelés</li><li><b>Semleges lap:</b> vége a körnek</li><li><b>Ellenfél lapja:</b> vége a körnek, és a másik csapatnak segítettetek</li><li><b>Fekete lap (☠):</b> azonnali vereség</li></ul>`],
-  ['Kör befejezése',`<p>Ha nem akartok tovább tippelni, a <b>Kör befejezése</b> gombbal lezárhatjátok a kört.</p><p>Több találgatónál ez is <b>szavazás</b>: a csapat felének (felfelé kerekítve) meg kell nyomnia. Újra megnyomva visszavonod a szavazatod.</p>`],
-  ['Nyerés és vesztés',`<p>Nyer az a csapat, amelyik elsőként felfordítja az összes saját lapját, vagy amelynek az ellenfele a fekete lapot fordítja fel.</p><p>Ha véletlenül AFK-zol, nem esel ki: <b>20 perc</b> után kerülsz ki a szobából, de utána is visszaléphetsz a szobalistából.</p>`],
+  ['Nyomadás',`<p>A kémfőnök <b>egy szavas nyomot</b> és egy <b>számot</b> ad. A nyom <b>csak betűkből</b> állhat, és nem lehet (vagy nem hasonlíthat) a táblán lévő szóra vagy azok kategóriájára. A szám legfeljebb annyi lehet, ahány saját kártyátok van hátra, mínusz egy.</p><p>A csapatnak <b>szám + 1</b> tippje van.</p>`],
+ ['Tippelés: jelölés és megerősítés',`<p>Kattints egy lapra: ezzel <b>jelölöd</b>, hogy szerinted az lehet a jó (sárga szám a sarkán, szaggatott keret a te jelölésed körül). <b>Több lapot is</b> megjelölhetsz, újabb kattintással visszavonod.</p><p>Ha egy lapra elég jelölés gyűlt (a találgatók <b>több mint fele</b>: 2 találgatónál mindkettő, 4-nél 3, 6-nál 4, 8-nál 5; egy találgatónál 1), <b>zöld keretet</b> kap. Ekkor az egyik jelölő <b>még egyszer rákattint</b>, és csak ekkor fordul fel. A többi lapra leadott szavazatok a felfordítás után is megmaradnak.</p>`],
+ ['Felfordítás után',`<ul><li><b>Saját színű lap:</b> mehet tovább a tippelés</li><li><b>Semleges lap:</b> vége a körnek</li><li><b>Ellenfél lapja:</b> vége a körnek, és a másik csapatnak segítettetek</li><li><b>Fekete lap (☠):</b> azonnali vereség</li></ul>`],
+  ['Kör befejezése',`<p>A kört csak a <b>+1 (utolsó) tippnél</b> lehet befejezni a <b>Kör befejezése</b> gombbal.</p><p>Ez is szavazás: ugyanannyi szavazat kell, mint a felfordításhoz (2 találgatónál 2, 4-nél 3, 6-nál 4, 8-nál 5), és utána valamelyik szavazónak <b>még egyszer meg kell nyomnia</b> a gombot, hogy a kör ténylegesen véget érjen.</p>`],
+ ['Nyerés és vesztés',`<p>Nyer az a csapat, amelyik elsőként felfordítja az összes saját lapját, vagy amelynek az ellenfele a fekete lapot fordítja fel.</p><p>Ha véletlenül AFK-zol, nem esel ki: <b>20 perc</b> után kerülsz ki a szobából, de utána is visszaléphetsz a szobalistából.</p>`],
   ['Egyedi szavak és loadoutok',`<p>Az <b>Egyedi szavak</b> képernyőn saját szavakat vehetsz fel (a magyar és az angol külön van), és törölhetsz is.</p><p>A kijelölt szavakból <b>loadoutot</b> készíthetsz, jelszóval (ezzel lehet később törölni). A host a lobbyban választja ki, melyik loadout legyen. Az eredeti szavak a loadoutban ki is kapcsolhatók.</p>`]],
  roleSpy:['A te szereped: kémfőnök',`<p>Te látod a színeket (színes keret a lapokon). Ha a csapatod jön, írj be egy nyomot és egy számot, majd küldd el.</p><p>Vigyázz a fekete lapra: olyan nyomot adj, ami nem vezet oda!</p>`],
  roleGuess:['A te szereped: találgató',`<p>Várd meg a nyomot, majd kattints arra a lapra, amire gondolsz. Beszéljétek meg a csapattal, melyik lapot jelöljétek.</p><p>Ha nem akartok tovább tippelni, nyomjátok meg a Kör befejezése gombot.</p>`],
  roleNone:['Jó játékot!','<p>Csatlakozz egy szobához vagy hosztolj egyet, és a játék közben a Súgó gombbal bármikor visszatérhetsz ide.</p>'],
  rules:`<h4>Játékosok</h4><ul><li>Bármennyi játékos csatlakozhat, akár már elindult játékhoz is.</li><li>Indításhoz mindkét csapatban legalább 2 játékos kell.</li><li>Egy szobában nem lehet két azonos nevű játékos.</li><li>Csapatonként egy kémfőnök van. A lobbyban a gomb újabb megnyomásával lemondhatsz róla; ha nincs jelentkező, a rendszer sorsol.</li></ul>
 <h4>Lapok</h4><ul><li>25 lap: 9 + 8 csapatlap (a kezdőé a 9), 7 semleges, 1 fekete.</li></ul>
-<h4>Egy kör</h4><ol><li>A kémfőnök ad egy egyszavas nyomot és egy számot (nem lehet a táblán lévő szó).</li><li>A találgatók több lapot is megjelölhetnek; ha egy lapra elég jelölés gyűlt (a csapat fele, felfelé kerekítve), az egyik jelölő még egyszer rákattint, és csak ekkor fordul fel.</li><li>A kör véget ér, ha rossz (semleges vagy ellenfél) lapot fordítanak fel, elfogynak a tippek (szám + 1), vagy a csapat felének szavazata alapján kihagyják.</li></ol>
+<h4>Egy kör</h4><ol><li>A kémfőnök ad egy egyszavas nyomot (csak betűk; nem lehet vagy nem hasonlíthat a táblán lévő szóra vagy azok kategóriájára) és egy számot (legfeljebb annyi, ahány saját kártya van hátra, mínusz egy).</li><li>A találgatók több lapot is megjelölhetnek; ha egy lapra elég jelölés gyűlt (a találgatók több mint fele: 2-nél mindkettő, 4-nél 3, 6-nál 4, 8-nál 5), az egyik jelölő még egyszer rákattint, és csak ekkor fordul fel. A többi szavazat megmarad.</li><li>A kör véget ér, ha rossz (semleges vagy ellenfél) lapot fordítanak fel, elfogynak a tippek (szám + 1), vagy a +1 tippnél a csapat szavazással és megerősítéssel befejezi.</li></ol>
 <h4>Győzelem</h4><ul><li>Az nyer, aki elsőként felfordítja az összes saját lapját.</li><li>A fekete lapot felfordító csapat azonnal veszít.</li></ul>
+<h4>Chat</h4><ul><li>A lobbyban és a játékban is van chat, üzenetre válaszolhatsz.</li><li>Kémfőnökként a játék alatt nem írhatsz a chatbe.</li></ul>
 <h4>Egyedi szavak</h4><ul><li>Bárki felvehet és törölhet egyedi szavakat; a magyar és az angol külön van tárolva.</li><li>Loadout törléséhez a létrehozáskor megadott jelszó kell.</li></ul>
 <h4>AFK és kilépés</h4><ul><li>Inaktivitás miatt csak 20 perc után kerülsz ki a szobából, és utána is visszaléphetsz.</li><li>Ha a host kilép, a szoba új hostot kap.</li><li>Ha kémfőnökként kilépsz, abban a játékban nem léphetsz vissza (mert ismered a színeket); a játék végén újra csatlakozhatsz.</li></ul>`
 },
 en:{
- title:'CODENAMES',adminB:'Admin login',chatT:'Chat',chatP:'Type a message…',chatSend:'Send',chatEmpty:'No messages yet. Say hi!',chatReply:'Reply',loEdit:'Edit',askPwEdit:'Enter the loadout password to edit it:',cLoEditT:'Edit loadout',cLoSave:'Save changes',cLoCancel:'Cancel',cLoNewPw:'New password (leave empty to keep the old one)',loSaved:'Loadout updated.',oListT:'Original words (by category)',oFilter:'Filter…',catAll:'all',noCat:'No category',useAllT:'Also include all original words',selSum:(c,o)=>`Selected: ${c} custom + ${o} original words`,loView:'Words',allOrig:'all original words',cNote:'Only the admin can delete custom words.',aCatBtn:'Set category',aCatP:'Category name',aCatDone:n=>`${n} words recategorised`,aAddOrigT:'Add new original words',aAddCustT:'Add custom words (they do not go straight into the original words)',aLosT:'Loadouts',aLoSure:'Really delete the loadout?',aTitle:'ADMIN',aLoginT:'Sign in with email approval',aReq:'Send login request',aSent:'I sent the request to the admin email. Open the email in this same browser and approve the login. The login lasts 24 hours.',aExpired:'The login expired (24 hours), please request a new one.',aLogout:'Log out',aOrigT:'Original words',aFilter:'Filter…',aRemove:'Remove selected',aCustT:"Other people's custom words",aMove:'Move into the original words',aPwT:'Change the secret password',aPwP:'New password (at least 4 characters)',aPwSave:'Save',aPwDone:'Password changed.',aMoved:n=>`${n} words moved into the original words`,aRemoved:n=>`${n} words removed`,colT:'Colours (host only)',colL:'Left team',colR:'Right team',colN:'Neutral cards',colX:'Black (losing) card',colReset:'Default colours',nickT:'Nickname',nickP:'Nickname',hostT:'Host a room',roomP:'Room name',create:'Create',roomsT:'Public rooms',firstT:'First time playing?',
+ title:'CODENAMES',adminB:'Admin login',chatT:'Chat',chatP:'Type a message…',chatSend:'Send',chatEmpty:'No messages yet. Say hi!',chatReply:'Reply',chatSpyLobby:'Heads up: as a spymaster you cannot write in the chat during the game.',chatSpyOff:'Spymasters cannot write in the chat during the game.',clueLetters:'The clue may only contain letters (one word, at least 2 letters).',joinTeam:x=>`Join the ${x?'right':'left'} team`,joinPick:'See who is on each team and choose which one to join:',backB:'Back to the room',aCatAdd:'Add category',aCatDel:'Remove category',loEdit:'Edit',askPwEdit:'Enter the loadout password to edit it:',cLoEditT:'Edit loadout',cLoSave:'Save changes',cLoCancel:'Cancel',cLoNewPw:'New password (leave empty to keep the old one)',loSaved:'Loadout updated.',oListT:'Original words (by category)',oFilter:'Filter…',catAll:'all',noCat:'No category',useAllT:'Also include all original words',selSum:(c,o)=>`Selected: ${c} custom + ${o} original words`,loView:'Words',allOrig:'all original words',cNote:'Only the admin can delete custom words.',aCatBtn:'Replace categories (only this one stays)',aCatP:'Category name',aCatDone:n=>`${n} words recategorised`,aAddOrigT:'Add new original words',aAddCustT:'Add custom words (they do not go straight into the original words)',aLosT:'Loadouts',aLoSure:'Really delete the loadout?',aTitle:'ADMIN',aLoginT:'Sign in with email approval',aReq:'Send login request',aSent:'I sent the request to the admin email. Open the email in this same browser and approve the login. The login lasts 24 hours.',aExpired:'The login expired (24 hours), please request a new one.',aLogout:'Log out',aOrigT:'Original words',aFilter:'Filter…',aRemove:'Remove selected',aCustT:"Other people's custom words",aMove:'Move into the original words',aPwT:'Change the secret password',aPwP:'New password (at least 4 characters)',aPwSave:'Save',aPwDone:'Password changed.',aMoved:n=>`${n} words moved into the original words`,aRemoved:n=>`${n} words removed`,colT:'Colours (host only)',colL:'Left team',colR:'Right team',colN:'Neutral cards',colX:'Black (losing) card',colReset:'Default colours',nickT:'Nickname',nickP:'Nickname',hostT:'Host a room',roomP:'Room name',create:'Create',roomsT:'Public rooms',firstT:'First time playing?',
  tut:'Tutorial',rul:'Rules',customB:'Custom words & loadouts',swapB:'Switch team',startB:'Start game',startingB:'Starting…',helpB:'Help',leaveB:'Leave',
  helpT:'Help – Codenames',close:'Close',back:'◄ Back',next:'Next ►',teamR:'LEFT TEAM',teamB:'RIGHT TEAM',viewB:'View board',
  loT:'Word set (loadout):',loNone:'Original words only',onlyCustom:'custom only',cwP:'One-word clue',
@@ -189,8 +197,8 @@ en:{
  gameT:a=>'Codenames – '+a,roleLine:(sp,tm)=>`${sp?'spymaster':'guesser'} · ${tm?'right':'left'}`,onTurn:'◄ YOUR TURN',skipTag:'[skip]',
  winner:x=>`THE ${x?'RIGHT':'LEFT'} TEAM WINS!`,clueWait:x=>`The ${x?'right':'left'} spymaster is thinking of a clue…`,
  clueLine:(w,num,left)=>`CLUE: <b>${w}</b> – ${num} &nbsp;(${left} guesses left)`,
- guessHint:(need,n)=>`Mark one or more cards. When a card has ${need} mark${need>1?'s':''} (green frame), one of the markers clicks it once more to flip it. Ending the turn: ${n>1?need+' votes':'one click'}.`,
- sendClue:'Send clue',endTurn:(n,sk,need,v)=>`End turn${n>1?` – vote ${sk}/${need}${v?' ✓':''}`:''}`,clearMk:n=>`Clear my marks (${n})`,newGame:'New game',toLobby:'Back to lobby',
+ guessHint:(need,n,left)=>`Mark one or more cards. To flip one you need ${n>1?`more than half of the guessers (${need}/${n})`:'your own mark'}, then one of the markers clicks it once more (green frame). ${left==1?'This is the +1 guess: the turn can be ended now (same number of votes + a confirmation).':'The turn can only be ended on the +1 guess.'}`,
+ sendClue:'Send clue',endTurn:(n,sk,need,v)=>`End turn – ${sk}/${need}${v?(sk>=need?' · press again to confirm!':' ✓'):''}`,clearMk:n=>`Clear my marks (${n})`,newGame:'New game',toLobby:'Back to lobby',
  win:'Victory',lose:'Defeat',winH:'YOU WIN!',loseH:'YOU LOST!',
  blkWin:'The other team flipped the black card (☠).',blkLose:'Your team flipped the black card (☠).',allWin:'You found all of your cards.',allLose:'The other team found all of their cards.',
  clueOnBoard:'The clue cannot be a word on the board',
@@ -198,19 +206,20 @@ en:{
   ['What is the goal?',`<p>Two teams play: <b class="team-red">Left</b> and <b class="team-blue">Right</b> (red and purple by default; the host can change the colours in the lobby). The board has 25 words, and each one hides a secret colour.</p><p>The first team to find <b>all of its own cards</b> wins.</p>`],
   ['The cards',`${MINI}<ul><li><b>9</b> cards for the team that starts, <b>8</b> for the other</li><li><b>7 neutral</b> cards</li><li><b>1 black (☠) card</b>: whoever flips it loses immediately</li></ul>`],
   ['Roles',`<p><b>Spymaster</b> (one per team): sees the colour of every card and gives clues. Spymasters cannot guess.</p><p><b>Guessers</b> (everyone else on the team): cannot see the colours and look for their team's cards using the clue.</p>`],
-  ['Giving a clue',`<p>The spymaster gives <b>a one-word clue</b> and <b>a number</b>. The number says how many cards the clue relates to.</p><p>The clue cannot be a word on the board. The team gets <b>number + 1</b> guesses.</p>`],
-  ['Guessing: mark and confirm',`<p>Click a card to <b>mark</b> it: that means "I think this one could be right" (a yellow number appears on the card, and your own marks get a dashed frame). You can mark <b>several cards</b>, and click again to take a mark back.</p><p>When a card has enough marks (<b>half</b> of the team, rounded up; for a single guesser just 1) it gets a <b>green frame</b>. Then one of the markers <b>clicks it once more</b> and only then does it flip, so everybody sees what you voted for. "Clear my marks" removes all of your marks.</p>`],
-  ['After a card is flipped',`<ul><li><b>Your colour:</b> keep guessing</li><li><b>Neutral card:</b> the turn ends</li><li><b>Other team's card:</b> the turn ends, and you helped the other team</li><li><b>Black card (☠):</b> you lose instantly</li></ul>`],
-  ['Ending the turn',`<p>If you do not want to guess any more, press <b>End turn</b>.</p><p>With several guessers this is a <b>vote</b> too: half of the team (rounded up) has to press it. Press again to take your vote back.</p>`],
-  ['Winning and losing',`<p>A team wins when it flips all of its own cards first, or when the other team flips the black card.</p><p>If you go AFK by accident you are not kicked: you only leave the room after <b>20 minutes</b>, and you can still join again from the room list.</p>`],
+  ['Giving a clue',`<p>The spymaster gives <b>a one-word clue</b> and <b>a number</b>. The clue may <b>only contain letters</b> and cannot be (or look like) a word on the board or a category of those words. The number can be at most the number of your cards left, minus one.</p><p>The team gets <b>number + 1</b> guesses.</p>`],
+ ['Guessing: mark and confirm',`<p>Click a card to <b>mark</b> it: that means "I think this one could be right" (a yellow number appears on the card, and your own marks get a dashed frame). You can mark <b>several cards</b>, and click again to take a mark back.</p><p>When a card has enough marks (<b>more than half</b> of the guessers: 2 guessers need both, 4 need 3, 6 need 4, 8 need 5; a single guesser needs 1) it gets a <b>green frame</b>. Then one of the markers <b>clicks it once more</b> and only then does it flip. Votes on the other cards stay after a card is flipped.</p>`],
+ ['After a card is flipped',`<ul><li><b>Your colour:</b> keep guessing</li><li><b>Neutral card:</b> the turn ends</li><li><b>Other team's card:</b> the turn ends, and you helped the other team</li><li><b>Black card (☠):</b> you lose instantly</li></ul>`],
+  ['Ending the turn',`<p>The turn can only be ended on the <b>+1 (last) guess</b>, with the <b>End turn</b> button.</p><p>This is a vote too: it needs the same number of votes as flipping a card (2 guessers need 2, 4 need 3, 6 need 4, 8 need 5), and then one of the voters has to <b>press it once more</b> to really end the turn.</p>`],
+ ['Winning and losing',`<p>A team wins when it flips all of its own cards first, or when the other team flips the black card.</p><p>If you go AFK by accident you are not kicked: you only leave the room after <b>20 minutes</b>, and you can still join again from the room list.</p>`],
   ['Custom words and loadouts',`<p>On the <b>Custom words</b> screen you can add your own words (English and Hungarian are kept apart) and delete them again.</p><p>Pick some of them to make a <b>loadout</b> with a password (you need it to delete the loadout later). The host chooses the loadout in the lobby. The original words can be switched off inside a loadout.</p>`]],
  roleSpy:['Your role: spymaster',`<p>You can see the colours (coloured frames on the cards). When it is your team's turn, type a clue and a number, then send it.</p><p>Watch out for the black card: give a clue that does not lead there!</p>`],
  roleGuess:['Your role: guesser',`<p>Wait for the clue, then click the card you think of. Talk it over with your team before you mark.</p><p>If you do not want to guess any more, press End turn.</p>`],
  roleNone:['Have fun!','<p>Join a room or host one. You can come back to this guide any time with the Help button.</p>'],
  rules:`<h4>Players</h4><ul><li>Any number of players can join, even a game that has already started.</li><li>Each team needs at least 2 players to start.</li><li>Two players with the same name cannot be in one room.</li><li>Each team has one spymaster. In the lobby you can press the button again to resign; if nobody volunteers, one is picked at random.</li></ul>
 <h4>Cards</h4><ul><li>25 cards: 9 + 8 team cards (the starting team gets 9), 7 neutral, 1 black.</li></ul>
-<h4>A turn</h4><ol><li>The spymaster gives a one-word clue and a number (it cannot be a word on the board).</li><li>Guessers can mark several cards. Once a card has enough marks (half of the team, rounded up), one of the markers clicks it once more and only then does it flip.</li><li>The turn ends when a wrong (neutral or other team's) card is flipped, when the guesses (number + 1) run out, or when half of the team votes to end it.</li></ol>
+<h4>A turn</h4><ol><li>The spymaster gives a one-word clue (letters only; it cannot be or look like a word on the board or a category of those words) and a number (at most the number of your cards left, minus one).</li><li>Guessers can mark several cards. Once a card has enough marks (more than half of the guessers: 2 need both, 4 need 3, 6 need 4, 8 need 5), one of the markers clicks it once more and only then does it flip. The other votes stay.</li><li>The turn ends when a wrong (neutral or other team) card is flipped, when the guesses (number + 1) run out, or when the team ends it on the +1 guess with a vote and a confirmation.</li></ol>
 <h4>Winning</h4><ul><li>The first team to flip all of its own cards wins.</li><li>The team that flips the black card loses immediately.</li></ul>
+<h4>Chat</h4><ul><li>There is a chat in the lobby and in the game, and you can reply to messages.</li><li>As a spymaster you cannot write in the chat during the game.</li></ul>
 <h4>Custom words</h4><ul><li>Anyone can add and delete custom words; English and Hungarian are stored separately.</li><li>Deleting a loadout needs the password given when it was created.</li></ul>
 <h4>AFK and leaving</h4><ul><li>Inactivity only removes you from the room after 20 minutes, and you can join again afterwards.</li><li>If the host leaves, the room gets a new host.</li><li>If you leave as a spymaster, you cannot come back to that game (you know the colours); you can join again when it is over.</li></ul>`
 }};
@@ -221,7 +230,7 @@ const ERR=[['A szoba nem létezik','The room does not exist'],['Ez a név már f
  ['Most nem lehet tippelni','You cannot guess now'],['Most nem te találgatsz','It is not your turn to guess'],['már felfordították','That card is already flipped'],
  ['Most nem fejezhető be a kör','You cannot end the turn now'],['Most nem a te csapatod jön','It is not your team turn'],['Kémfőnökként léptél ki','You left as a spymaster, so you cannot rejoin until this game is over'],
  ['Hibás jelszó','Wrong password'],['A jelszó legalább 3','The password must have at least 3 characters'],['A loadout neve','The loadout name must be 1-30 characters'],['Jelölj ki legalább egy szót','Select at least one word'],
- ['legalább 25 kijelölt szó','Without all the original words you need at least 25 selected words'],['legfeljebb 500 szó','You can add at most 500 words at once'],['A loadout nem létezik','The loadout does not exist'],['Nincs jogosultság','No permission'],['Érvénytelen szín','Invalid colour'],['A jelszó legalább 4','The password must have at least 4 characters'],['Túl gyorsan írsz','You are typing too fast'],['Nem vagy a szobában','You are not in the room']];
+ ['legalább 25 kijelölt szó','Without all the original words you need at least 25 selected words'],['legfeljebb 500 szó','You can add at most 500 words at once'],['A loadout nem létezik','The loadout does not exist'],['Nincs jogosultság','No permission'],['Érvénytelen szín','Invalid colour'],['A jelszó legalább 4','The password must have at least 4 characters'],['Túl gyorsan írsz','You are typing too fast'],['A nyom csak betűkből','The clue may only contain letters (one word, at least 2 letters)'],['hasonlíthat','The clue cannot be (or resemble) a word on the board or a category of those words'],['A kört csak a +1 tippnél','The turn can only be ended on the +1 guess'],['Kémfőnökként játék közben nem írhatsz','Spymasters cannot write in the chat during the game'],['Nem vagy a szobában','You are not in the room']];
 
 /* ============ 3. Nyelv, téma, feloldás, színek ============ */
 // A titkos jelszót NEM az oldal tartalmazza: a szerver ellenőrzi, és 24 órás tokent ad vissza.
@@ -229,7 +238,7 @@ const TOK=()=>{const k=localStorage.cn_ut,at=+localStorage.cn_uat||0;return k&&D
 const UNL=()=>!!TOK()||adminOn;
 let L=TOK()&&localStorage.cn_lang=='en'?'en':'hu';
 const t=(k,...a)=>{let v=T[L][k];if(v===undefined)v=T.hu[k];return typeof v=='function'?v(...a):v};
-const tr=m=>{if(L!='en')return m;const e=ERR.find(x=>m.includes(x[0]));return e?e[1]:m};
+const tr=m=>{if(L!='en')return m;const nm=m.match(/^A szám legfeljebb (\d+) lehet/);if(nm)return 'The number can be at most '+nm[1];const e=ERR.find(x=>m.includes(x[0]));return e?e[1]:m};
 const D95={l:'#b3262c',r:'#1f4fc4',n:'#8f8670',x:'#000000'},DPK={l:'#e11d5a',r:'#8b3fd9',n:'#c8a4b8',x:'#2a1330'};
 const defColors=()=>L=='en'?DPK:D95;
 const toHex=a=>'#'+a.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
@@ -268,6 +277,8 @@ setInterval(()=>{if(!room&&L=='en'&&!UNL())setLang('hu');else applyStatic()},600
 /* ============ 4. Segédek és állapot ============ */
 function $(i){return document.getElementById(i)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const setText=(el,v)=>{if(el.textContent!==v)el.textContent=v};   // csak változáskor írjuk át, így nem villog és a kattintás nem vész el
+const setHtml=(el,v)=>{if(el._h!==v){el._h=v;el.innerHTML=v}};
 const me=localStorage.pid||(localStorage.pid=crypto.randomUUID());
 $('nick').value=localStorage.nick||'';
 let room,hb,pi,mp,gs,skips=[],vote={skips:[],marks:[],ready:[],n:1,need:1},cur='',lastSig='',hideEnd=false,endSig='',
@@ -299,20 +310,31 @@ applyStatic();view('menu');
 
 /* ============ 5. Szobalista, belépés, kilépés ============ */
 async function lst(){
- const {data,error}=await sb.rpc('cn_list_rooms',{p_token:TOK()});
- if(error){$('rl').innerHTML='<p style="color:#a00000">'+esc(error.message)+'</p>';return}
- $('rl').innerHTML=(data||[]).filter(r=>(r.lang||'hu')==L).map(r=>`<div class="room"><b>${esc(r.name)}</b><span>${t('players',r.n)}${r.st=='playing'?t('inGame'):''}</span><button onclick="join('${r.id}')">${t(r.st=='playing'?'joinGameB':'joinB')}</button></div>`).join('')||`<p class="hint">${t('noRooms')}</p>`;
+ const {data,error}=await sb.rpc('cn_list_rooms',{p_token:TOK(),p_player:me});
+ if(error){setHtml($('rl'),'<p style="color:#a00000">'+esc(error.message)+'</p>');return}
+ setHtml($('rl'),(data||[]).filter(r=>(r.lang||'hu')==L).map(r=>`<div class="room"><b>${esc(r.name)}</b><span>${t('players',r.n)}${r.st=='playing'?t('inGame'):''}</span><button onclick="${r.mine?`doJoin('${r.id}')`:`openJoin('${r.id}')`}">${t(r.mine?'backB':(r.st=='playing'?'joinGameB':'joinB'))}</button></div>`).join('')||`<p class="hint">${t('noRooms')}</p>`);
 }
 setInterval(()=>{if(!room)lst()},2000);lst();
 async function host(){const id=await rpc('cn_create_room',{p_name:$('rname').value||nick()+(L=='en'?"'s room":' szobája'),p_host:me,p_nick:nick(),p_lang:L,p_token:TOK()});if(id)enter(id)}
-async function join(id){if(await rpc('cn_join_room',{p_room:id,p_player:me,p_nick:nick()}))enter(id)}
+async function openJoin(id){   // csatlakozás előtt látszik, ki melyik csapatban van, és lehet csapatot választani
+ const d=await rpc('cn_room_preview',{p_room:id,p_player:me,p_token:TOK()});if(!d||d===true)return;
+ if(d.mine)return doJoin(id);
+ const col=x=>{const ps=d.players.filter(p=>p.team==x);return `<div class="jcol"><b class="team-${x?'blue':'red'}">${t('teamLbl',x,ps.length)}</b>${ps.map(p=>`<div class="p ${x?'blue':'red'}">${esc(p.nick)}${p.spy?' '+t('tagSpy'):''}</div>`).join('')||'<p class="hint">—</p>'}<button onclick="doJoin('${id}',${x})">${t('joinTeam',x)}</button></div>`};
+ $('jvt').textContent=d.name+(d.status=='playing'?t('inGame'):'');
+ $('jvb').innerHTML=`<p class="hint">${t('joinPick')}</p><div class="cols">${col(0)+col(1)}</div>`;
+ $('jv').style.display='flex';
+}
+async function doJoin(id,team){
+ $('jv').style.display='none';
+ if(await rpc('cn_join_room',{p_room:id,p_player:me,p_nick:nick(),...(team==null?{}:{p_team:team})}))enter(id);
+}
 function enter(id){
- room=id;localStorage.room=id;chatReply=null;chatMsgs=[];chatLast=0;chatPend=[];chatUnread=0;chatInit=false;chatSig='';hideEnd=false;loAt=0;vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);view('lobby');
+ room=id;localStorage.room=id;chatReply=null;chatMsgs=[];chatLast=0;chatPend=[];chatUnread=0;chatInit=false;chatSig='';lastS=null;lastR=null;gs=null;hideEnd=false;loAt=0;vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);renderChat();renderReplyBars();view('lobby');
  hb=setInterval(()=>sb.rpc('cn_heartbeat',{p_room:room,p_player:me}).then(()=>{}),5000);
  pi=setInterval(poll,800);poll();
 }
 async function leave(m){
- const r=room;room=null;inCustom=false;localStorage.removeItem('room');clearInterval(hb);clearInterval(pi);chatMsgs=[];chatLast=0;chatPend=[];chatUnread=0;chatInit=false;chatSig='';vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);setLang(localStorage.cn_lang||'hu');
+ const r=room;room=null;inCustom=false;localStorage.removeItem('room');clearInterval(hb);clearInterval(pi);chatMsgs=[];chatLast=0;chatPend=[];chatUnread=0;chatInit=false;chatSig='';chatReply=null;lastS=null;lastR=null;gs=null;vote={skips:[],marks:[],ready:[],n:1,need:1};skips=vote.skips;colBuilt=false;applyColors(null);setLang(localStorage.cn_lang||'hu');renderChat();renderReplyBars();
  if(r)await sb.rpc('cn_leave',{p_room:r,p_player:me});
  view('menu');if(m)alert(m);lst();
 }
@@ -361,14 +383,14 @@ const endTurnLocal=()=>{gs.turn=1-gs.turn;gs.phase='clue';gs.clue=null;gs.num=nu
 /* ============ 7. Lobby ============ */
 function renderLobby(s,r){
  const pl=s.players,tm=[0,1].map(x=>pl.filter(p=>p.team==x)),isHost=r.host_id==me;
- $('lt').textContent=t('lobbyT',r.name,pl.length);
+ setText($('lt'),t('lobbyT',r.name,pl.length));
  const col=x=>`<div><b class="team-${x?'blue':'red'}">${t('teamLbl',x,tm[x].length)}</b>${tm[x].map(p=>`<div class="p ${x?'blue':'red'}">${p.player_id==me?`<b>${esc(p.nick)} ${t('you')}</b>`:esc(p.nick)}${p.spy?' '+t('tagSpy'):''}${p.player_id==r.host_id?' [HOST]':''}${p.afk?' [AFK]':''}</div>`).join('')}</div>`;
- $('lp').innerHTML=col(0)+col(1);
- $('lme').innerHTML=t('youAre',esc(mp.nick),mp.team,mp.spy,isHost);
- $('spybtn').textContent=t(mp.spy?'spyOff':'spyOn');
+ setHtml($('lp'),col(0)+col(1));
+ setHtml($('lme'),t('youAre',esc(mp.nick),mp.team,mp.spy,isHost));
+ setText($('spybtn'),t(mp.spy?'spyOff':'spyOn'));
  const ok=tm[0].length>=2&&tm[1].length>=2;
- $('start').style.display=isHost?'':'none';$('start').disabled=!ok;$('start').textContent=t('startB');
- $('hint').textContent=t(isHost?(ok?'hintOk':'hintNo'):'hintWait');
+ $('start').style.display=isHost?'':'none';$('start').disabled=!ok;setText($('start'),t('startB'));
+ setText($('hint'),t(isHost?(ok?'hintOk':'hintNo'):'hintWait'));
  // szókészlet (loadout): a host választja ki, mindenki látja
  $('colcard').style.display=isHost?'':'none';
  if(isHost&&!colBuilt)buildColRows();
@@ -378,6 +400,7 @@ function renderLobby(s,r){
   if(Date.now()-loAt>8000)loadLoList();
   if(document.activeElement!==$('losel'))$('losel').value=vote.lo?vote.lo.id:'';
  }
+ updateChatState();
 }
 async function loadLoList(){
  loAt=Date.now();
@@ -396,43 +419,81 @@ const startReq=async()=>{$('start').disabled=true;$('start').textContent=t('star
 
 /* ============ 7b. Színek (a host állítja a lobbyban) ============ */
 const COLK=[['l','colL'],['r','colR'],['n','colN'],['x','colX']];
+const normHex=v=>{v=String(v).trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(v))v=v.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/.test(v)?'#'+v:null};
 function buildColRows(){
  colBuilt=true;const m={...defColors(),...(vote.colors||{})};colCur={...m};
  $('colrows').innerHTML=COLK.map(([k,lb])=>{const v=fromHex(m[k]);
-  return `<div class="colrow"><div class="ch2"><b>${t(lb)}</b><span class="sw" id="sw${k}" style="background:${m[k]}"></span><code id="hx${k}">${m[k]}</code></div>${['R','G','B'].map((ch,i)=>`<div class="sl"><span>${ch}</span><input type="range" min="0" max="255" value="${v[i]}" data-k="${k}" data-c="${i}"></div>`).join('')}</div>`}).join('');
+  return `<div class="colrow"><div class="ch2"><b>${t(lb)}</b><span class="sw" id="sw${k}" style="background:${m[k]}"></span><input class="hex" id="hx${k}" data-hex="${k}" maxlength="7" value="${m[k]}" spellcheck="false" autocomplete="off" aria-label="hex"></div>${['R','G','B'].map((ch,i)=>`<div class="sl"><span>${ch}</span><input type="range" min="0" max="255" value="${v[i]}" data-k="${k}" data-c="${i}"></div>`).join('')}</div>`}).join('');
 }
-$('colrows').oninput=e=>{   // húzás közben azonnal látszik, mentés az elengedéskor
+$('colrows').oninput=e=>{   // húzás/gépelés közben azonnal látszik, mentés az elengedéskor / Enter-kor
+ const hk=e.target.dataset.hex;
+ if(hk){
+  const hex=normHex(e.target.value);e.target.classList.toggle('bad',!hex);if(!hex)return;
+  colHold=true;colCur[hk]=hex;
+  const v=fromHex(hex);$('colrows').querySelectorAll(`input[type=range][data-k="${hk}"]`).forEach(x=>x.value=v[+x.dataset.c]);
+  $('sw'+hk).style.background=hex;applyColors(colCur);return;
+ }
  const k=e.target.dataset.k;if(!k)return;colHold=true;
- const hex=toHex([...$('colrows').querySelectorAll(`[data-k="${k}"]`)].map(x=>+x.value));
- colCur[k]=hex;$('sw'+k).style.background=hex;$('hx'+k).textContent=hex;applyColors(colCur);
+ const hex=toHex([...$('colrows').querySelectorAll(`input[type=range][data-k="${k}"]`)].map(x=>+x.value));
+ colCur[k]=hex;$('sw'+k).style.background=hex;$('hx'+k).value=hex;$('hx'+k).classList.remove('bad');applyColors(colCur);
 };
 $('colrows').onchange=async e=>{
- if(!e.target.dataset.k)return;
+ const hk=e.target.dataset.hex;
+ if(hk){   // érvénytelen kód esetén az utolsó jó érték marad a mezőben
+  const hex=normHex(e.target.value);e.target.value=hex||colCur[hk];e.target.classList.remove('bad');
+ }else if(!e.target.dataset.k)return;
  await act('cn_set_colors',{p_room:room,p_host:me,p_colors:colCur},()=>{vote.colors={...colCur}});
  colHold=false;
 };
 const resetColors=async()=>{await act('cn_set_colors',{p_room:room,p_host:me,p_colors:null},()=>{vote.colors=null;colBuilt=false;colHold=false;applyColors(null)})};
 
 /* ============ 8. Játék ============ */
+let catOf={},catKey='';
+const normClue=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+async function loadGameCats(){   // a 25 szó kategóriái (egér-súgó)
+ const {data}=await sb.rpc('cn_game_cats',{p_room:room,p_player:me});
+ if(data&&typeof data=='object'&&!Array.isArray(data))catOf=data;
+}
+function renderGrid(g,mk,rd){
+ const el=$('grid'),key=g.words.join('|');
+ if(el._k!==key){   // új tábla: a kártyákat csak egyszer építjük fel, utána helyben frissítjük (nem villog, a kattintás nem vész el)
+  el._k=key;
+  el.innerHTML=g.words.map((w,i)=>`<div class="t" data-i="${i}"><i class="mk" style="display:none"></i><span class="tw"></span></div>`).join('');
+  if(catKey!==key){catKey=key;catOf={};loadGameCats()}
+ }
+ [...el.children].forEach((d,i)=>{
+  const w=g.words[i],c=g.col[i],m=mk[i]&&!g.rev[i]?mk[i]:null;
+  const cls='t '+(g.rev[i]?'v'+c:c?'s'+c:'')+(m&&m.includes(me)?' mm':'')+(m&&rd.has(i)?' rd':'')+(w.length>14?' lg':w.length>9?' md':'')+(i==pendingFlip?' pf':'');
+  if(d.className!==cls)d.className=cls;
+  const txt=(c=='x'?'☠ ':'')+w;if(d.lastChild.textContent!==txt)d.lastChild.textContent=txt;
+  const b=d.firstChild,bt=m?String(m.length):'';if(b.textContent!==bt)b.textContent=bt;
+  const bd=m?'':'none';if(b.style.display!==bd)b.style.display=bd;
+  const cats=(catOf[w]||[]).join(', ');if((d.dataset.cats||'')!==cats){if(cats)d.dataset.cats=cats;else delete d.dataset.cats}
+ });
+}
 function renderGame(r,s){
  const g=gs,over=g.winner!=null,mine=mp.team==g.turn,isHost=r.host_id==me;
  const n=vote.n,need=vote.need,voted=skips.includes(me),myMarks=vote.marks.filter(m=>m.p==me).length;
+ const own=g.turn==0?g.red:g.blue,maxNum=Math.min(9,Math.max(1,own-1)),canPass=g.left==1;
  if(!over){hideEnd=false;endSig=''}
  if(!localStorage.cn_tut){localStorage.cn_tut=1;openHelp('tut')}   // első játéknál automatikus útmutató
- $('gt').textContent=t('gameT',r.name);
- $('me').textContent=t('roleLine',mp.spy,mp.team);
+ setText($('gt'),t('gameT',r.name));
+ setText($('me'),t('roleLine',mp.spy,mp.team));
  [['r',0,g.red,'wr'],['b',1,g.blue,'wbl']].forEach(([k,tm,cnt,w])=>{
   const on=g.turn==tm&&!over;
-  $(w).classList.toggle('on',on);$('a'+k).textContent=on?t('onTurn'):'';$('n'+k).textContent=cnt;
-  $('m'+k).innerHTML=s.players.filter(p=>p.team==tm).map(p=>`<div class="m${p.spy?' sp':''}">${esc(p.nick)}${p.player_id==me?' '+t('you'):''}${p.afk?' [AFK]':''}${on&&skips.includes(p.player_id)?' '+t('skipTag'):''}<small>${t(p.spy?'spy':'guesser')}</small></div>`).join('')});
- $('info').innerHTML=over?t('winner',g.winner):g.phase=='clue'?t('clueWait',g.turn):`${t('clueLine',esc(g.clue),g.num,g.left)}<br><small>${t('guessHint',need,n)}</small>`;
+  $(w).classList.toggle('on',on);setText($('a'+k),on?t('onTurn'):'');setText($('n'+k),String(cnt));
+  setHtml($('m'+k),s.players.filter(p=>p.team==tm).map(p=>`<div class="m${p.spy?' sp':''}">${esc(p.nick)}${p.player_id==me?' '+t('you'):''}${p.afk?' [AFK]':''}${on&&skips.includes(p.player_id)?' '+t('skipTag'):''}<small>${t(p.spy?'spy':'guesser')}</small></div>`).join(''))});
+ setHtml($('info'),over?t('winner',g.winner):g.phase=='clue'?t('clueWait',g.turn):`${t('clueLine',esc(g.clue),g.num,g.left)}<br><small>${t('guessHint',need,n,g.left)}</small>`);
  const mk={},rd=new Set(vote.ready);vote.marks.forEach(m=>(mk[m.i]=mk[m.i]||[]).push(m.p));
- $('grid').innerHTML=g.words.map((w,i)=>{const c=g.col[i],m=mk[i]&&!g.rev[i]?mk[i]:null;
-  return `<div class="t ${g.rev[i]?'v'+c:c?'s'+c:''}${m&&m.includes(me)?' mm':''}${m&&rd.has(i)?' rd':''}${w.length>14?' lg':w.length>9?' md':''}${i==pendingFlip?' pf':''}" data-i=${i}>${m?`<i class="mk">${m.length}</i>`:''}${c=='x'?'☠ ':''}${esc(w)}</div>`}).join('');
- const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted,myMarks,L].join();
+ renderGrid(g,mk,rd);
+ // gombok (csak változáskor épül újra, hogy a beírt nyom ne törlődjön)
+ const sig=[g.turn,g.phase,over,mp.spy,mp.team,isHost,skips.length,voted,myMarks,L,maxNum,canPass,need].join();
  if(sig!=lastSig){lastSig=sig;let h='';
-  if(!over&&mine&&g.phase=='clue'&&mp.spy)h=`<input id="cw" maxlength="30" placeholder="${esc(t('cwP'))}"><select id="cnum">${[1,2,3,4,5,6,7,8,9].map(x=>`<option>${x}</option>`).join('')}</select><button onclick="clue()">${t('sendClue')}</button>`;
-  else if(!over&&mine&&g.phase=='guess'&&!mp.spy)h=`<button onclick="pass()">${t('endTurn',n,skips.length,need,voted)}</button>${myMarks?`<button onclick="clearMarks()">${t('clearMk',myMarks)}</button>`:''}`;
+  if(!over&&mine&&g.phase=='clue'&&mp.spy)h=`<input id="cw" maxlength="30" placeholder="${esc(t('cwP'))}"><select id="cnum">${[...Array(maxNum)].map((_,i)=>`<option>${i+1}</option>`).join('')}</select><button onclick="clue()">${t('sendClue')}</button>`;
+  else if(!over&&mine&&g.phase=='guess'&&!mp.spy){
+   if(canPass)h=`<button class="${voted&&skips.length>=need?'go':''}" onclick="pass()">${t('endTurn',n,skips.length,need,voted)}</button>`;
+   if(myMarks)h+=`<button onclick="clearMarks()">${t('clearMk',myMarks)}</button>`;
+  }
   if(isHost)h+=`<button onclick="newGame()">${t(over?'newGame':'toLobby')}</button>`;
   $('ctl').innerHTML=h}
  // győzelem / vereség
@@ -445,21 +506,24 @@ function renderGame(r,s){
   $('ed').textContent=t(blk?(won?'blkWin':'blkLose'):(won?'allWin':'allLose'));
   $('eb').innerHTML=`<button onclick="hideEnd=true;rerender()">${t('viewB')}</button>`+(isHost?`<button onclick="newGame()">${t('newGame')}</button>`:'')+`<button onclick="leave()">${t('leaveB')}</button>`;
  }
+ updateChatState();
 }
 function clue(){
  const w=$('cw').value.trim(),num=+$('cnum').value,g=gs;
  if(!w||!g||g.phase!='clue'||!mp.spy||mp.team!=g.turn)return;
- if(g.words.some(x=>x.toLowerCase()==w.toLowerCase())){alert(t('clueOnBoard'));return}
+ if(!/^\p{L}{2,30}$/u.test(w)){alert(t('clueLetters'));return}
+ const nw=normClue(w);
+ if(g.words.some(x=>normClue(x)===nw)){alert(t('clueOnBoard'));return}
  act('cn_clue',{p_room:room,p_player:me,p_word:w,p_num:num},
   ()=>{g.phase='guess';g.clue=w;g.num=num;g.left=num+1;vote.marks=[];vote.ready=[]},   // azonnal "elküldve"
   ()=>{const el=$('cw');if(el)el.value=w});                                              // hiba esetén visszakapod a nyomot
 }
-function pass(){
- const g=gs;if(!g||g.phase!='guess'||mp.spy||mp.team!=g.turn)return;
+function pass(){   // csak a +1 tippnél: szavazás, majd megerősítő második kattintás
+ const g=gs;if(!g||g.phase!='guess'||mp.spy||mp.team!=g.turn||g.left!=1)return;
  act('cn_pass',{p_room:room,p_player:me},()=>{
-  if(vote.n<=1){endTurnLocal();return}
-  vote.skips=skips.includes(me)?skips.filter(x=>x!=me):[...skips,me];skips=vote.skips;
-  if(skips.length>=vote.need)endTurnLocal();
+  if(skips.includes(me)){if(skips.length>=vote.need){endTurnLocal();return}vote.skips=skips.filter(x=>x!=me)}
+  else vote.skips=[...skips,me];
+  skips=vote.skips;
  });
 }
 const clearMarks=()=>act('cn_clear_marks',{p_room:room,p_player:me},()=>{vote.marks=vote.marks.filter(m=>m.p!=me);recalcReady()});
@@ -469,7 +533,7 @@ $('grid').onclick=e=>{
  if(g.winner!=null||g.phase!='guess'||mp.spy||mp.team!=g.turn||g.rev[i]||pendingFlip>=0)return;
  const mine=vote.marks.some(m=>m.p==me&&m.i==i),cnt=vote.marks.filter(m=>m.i==i).length;
  act('cn_guess',{p_room:room,p_player:me,p_idx:i},()=>{
-  if(mine&&cnt>=vote.need)pendingFlip=i;   // felfordítás: a szín a szervertől jön, addig "nyomódik be"
+  if(mine&&cnt>=vote.need){pendingFlip=i;vote.marks=vote.marks.filter(m=>m.i!=i);vote.ready=vote.ready.filter(x=>x!=i)}   // csak ennek a lapnak a szavazatai törlődnek
   else{vote.marks=mine?vote.marks.filter(m=>!(m.p==me&&m.i==i)):[...vote.marks,{i,p:me}];recalcReady()}
  });
 };
@@ -516,7 +580,7 @@ document.querySelectorAll('.chatlog').forEach(el=>el.addEventListener('click',e=
  if(q&&q.dataset.go){const tg=el.querySelector(`[data-mid="${q.dataset.go}"]`);if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.add('hl');setTimeout(()=>tg.classList.remove('hl'),1400)}}
 }));
 async function sendChat(f){   // az üzeneted azonnal megjelenik, a szerver visszaigazolása után véglegesül
- const inp=f.querySelector('input'),m=inp.value.trim();if(!m||!room)return;
+ const inp=f.querySelector('input'),m=inp.value.trim();if(!m||!room||chatBlocked())return;
  const rp=chatReply;inp.value='';clearReply();
  const item={tmp:1,p:me,n:mp?mp.nick:'',m,t:0,r:rp?rp.id:null,rn:rp?rp.n:'',rt:rp?rp.m:''};chatPend.push(item);renderChat();
  const {error}=await sb.rpc('cn_chat_send',{p_room:room,p_player:me,p_msg:m,...(rp?{p_reply_to:rp.id}:{})});
@@ -525,8 +589,34 @@ async function sendChat(f){   // az üzeneted azonnal megjelenik, a szerver viss
  chatPend=chatPend.filter(x=>x!==item);applyChat(data);chatSig='';renderChat();
 }
 
+const chatBlocked=()=>!!(mp&&mp.spy&&gs&&gs.winner==null&&lastR&&lastR.status=='playing');   // kémfőnök játék közben nem írhat
+function updateChatState(){
+ const blocked=chatBlocked(),warn=cur=='lobby'&&mp&&mp.spy?t('chatSpyLobby'):blocked?t('chatSpyOff'):'';
+ document.querySelectorAll('.chatwarn').forEach(el=>setText(el,warn));
+ document.querySelectorAll('.chatin input,.chatin button').forEach(x=>{if(x.disabled!==blocked)x.disabled=blocked});
+}
+
+/* ============ 8c. Kategória-súgó (egér: kis várakozás után, telefon: hosszú nyomás) ============ */
+let tipTimer=null,tipTouchAt=0;
+function tipShow(el,touch){
+ const c=el.dataset.cats;if(!c)return;
+ const tp=$('tip'),r=el.getBoundingClientRect();tp.textContent=c;tp.style.display='block';
+ const x=Math.max(8,Math.min(r.left,innerWidth-tp.offsetWidth-8)),y=r.bottom+8+tp.offsetHeight>innerHeight?r.top-tp.offsetHeight-8:r.bottom+8;
+ tp.style.left=x+'px';tp.style.top=Math.max(8,y)+'px';if(touch)tipTouchAt=Date.now();
+}
+const tipHide=()=>{clearTimeout(tipTimer);$('tip').style.display='none'};
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-cats]');if(!el)return;clearTimeout(tipTimer);tipTimer=setTimeout(()=>tipShow(el,false),600)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-cats]'))tipHide()});
+document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-cats]');if(!el){tipHide();return}clearTimeout(tipTimer);tipTimer=setTimeout(()=>tipShow(el,true),450)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(tipTimer);if($('tip').style.display==='block')setTimeout(tipHide,2500)},{passive:true}));
+document.addEventListener('click',e=>{if(Date.now()-tipTouchAt<900){e.stopPropagation();e.preventDefault()}},true);   // a hosszú nyomás ne szavazzon
+
 /* ============ 9. Szó-válogató kártyák (egyedi és eredeti szavak) ============ */
-const setTile=(x,on,set)=>{x.classList.toggle('on',on);on?set.add(x.dataset.k):set.delete(x.dataset.k)};
+let catPick={};
+const setTile=(x,on,set)=>{   // ugyanaz a szó több kategóriában is megjelenhet: mindegyik példány együtt kapcsol
+ const k=x.dataset.k;on?set.add(k):set.delete(k);
+ (x.closest('#cl,#ol,#acl,#aol')||document).querySelectorAll('.wc').forEach(y=>{if(y.dataset.k===k){y.classList.toggle('on',on);const d=y.closest('details');if(d)catCount(d)}});
+};
 const catCount=d=>{const ws=[...d.querySelectorAll('.wc')];d.querySelector('summary small').textContent=ws.filter(x=>x.classList.contains('on')).length+'/'+ws.length};
 function bindPicker(el,getSet,onChange){   // kártya-kijelölés: kattintásra be/ki, kategóriánként "mind" gombbal
  el.onclick=e=>{
@@ -538,15 +628,15 @@ function bindPicker(el,getSet,onChange){   // kártya-kijelölés: kattintásra 
 }
 const flatHtml=(items,sel)=>items.map(w=>`<div class="wc${sel.has(String(w.id))?' on':''}" data-k="${w.id}">${esc(w.word)}</div>`).join('');
 function catsHtml(items,sel,f){
- const cats={};items.forEach(o=>{if(!f||o.w.toLowerCase().includes(f)){const c=o.c||t('noCat');(cats[c]=cats[c]||[]).push(o.w)}});
- return Object.entries(cats).map(([c,ws])=>`<details class="cat"${f?' open':''}><summary><span>${esc(c)}</span><small>${ws.filter(w=>sel.has(w)).length}/${ws.length}</small><button type="button" class="mini" data-cat>${t('catAll')}</button></summary><div class="wl">${ws.map(w=>`<div class="wc${sel.has(w)?' on':''}" data-k="${esc(w)}">${esc(w)}</div>`).join('')}</div></details>`).join('')||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
+ const cats={};items.forEach(o=>{if(!f||o.w.toLowerCase().includes(f)){const cs=o.c&&o.c.length?o.c:[t('noCat')];cs.forEach(c=>(cats[c]=cats[c]||[]).push(o))}});
+ return Object.entries(cats).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,os])=>`<details class="cat"${f?' open':''}><summary><span>${esc(c)}</span><small>${os.filter(o=>sel.has(o.w)).length}/${os.length}</small><button type="button" class="mini" data-cat>${t('catAll')}</button></summary><div class="wl">${os.map(o=>`<div class="wc${sel.has(o.w)?' on':''}" data-k="${esc(o.w)}"${o.c&&o.c.length?` data-cats="${esc(o.c.join(', '))}"`:''}>${esc(o.w)}</div>`).join('')}</div></details>`).join('')||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
 }
 const loRows=(list,del,ed)=>list.map(l=>`<div class="room"><b>${esc(l.name)}</b><span>${t('loInfo',l.n,l.use_default)}</span><button onclick="viewLo('${l.id}')">${t('loView')}</button>${ed?`<button onclick="${ed}('${l.id}')">${t('loEdit')}</button>`:''}<button onclick="${del}('${l.id}')">${t('cDelLo')}</button></div>`).join('')||`<p class="hint" style="margin:8px">${t('noLo')}</p>`;
 const wordsOf=el=>el.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
 async function viewLo(id){   // a loadout összes szavának megnézése (egyedi + kiválasztott eredeti)
  const d=await rpc('cn_loadout_words',{p_id:id,p_token:TOK()});if(!d||d===true)return;
  $('lovt').textContent=`${d.name} · ${d.custom.length+d.orig.length}${d.use_default?' + '+t('allOrig'):''}`;
- $('lovb').innerHTML=d.custom.map(w=>`<div class="wc ro cu">${esc(w)}</div>`).join('')+d.orig.map(w=>`<div class="wc ro">${esc(w)}</div>`).join('');
+ $('lovb').innerHTML=d.custom.map(w=>`<div class="wc ro cu">${esc(w)}</div>`).join('')+d.orig.map(w=>`<div class="wc ro"${catPick[w]&&catPick[w].length?` data-cats="${esc(catPick[w].join(', '))}"`:''}>${esc(w)}</div>`).join('');
  $('lov').style.display='flex';
 }
 
@@ -560,7 +650,7 @@ function closeCustom(){
 async function loadCustom(){
  $('clang').style.display=UNL()&&!room?'':'none';$('clang').value=cLang;
  const [w,l,o]=await Promise.all([sb.rpc('cn_custom_list',{p_lang:cLang,p_token:TOK()}),sb.rpc('cn_loadout_list',{p_lang:cLang,p_token:TOK()}),sb.rpc('cn_original_words',{p_lang:cLang,p_token:TOK()})]);
- cWords=w.data||[];cLos=l.data||[];cOrig=o.data||[];
+ cWords=w.data||[];cLos=l.data||[];cOrig=o.data||[];cOrig.forEach(x=>catPick[x.w]=x.c||[]);
  const ids=new Set(cWords.map(x=>String(x.id)));[...cSel].forEach(i=>{if(!ids.has(i))cSel.delete(i)});
  renderCustom();
 }
@@ -632,14 +722,14 @@ async function adminLogout(){await sb.auth.signOut();adminOn=false;showAdmin(fal
 async function loadAdmin(){
  const [o,c,l]=await Promise.all([sb.rpc('cn_original_words',{p_lang:aLang,p_token:null}),sb.rpc('cn_custom_list',{p_lang:aLang,p_token:null}),sb.rpc('cn_loadout_list',{p_lang:aLang,p_token:null})]);
  if(o.error){alert(tr(o.error.message));checkAdmin();return}
- aOrig=o.data||[];aCust=c.data||[];aLos=l.data||[];renderAdmin();
+ aOrig=o.data||[];aCust=c.data||[];aLos=l.data||[];aOrig.forEach(x=>catPick[x.w]=x.c||[]);renderAdmin();
 }
 const updAdmin=()=>{$('aocnt').textContent=` · ${aOrig.length}${aSel.size?` (${aSel.size} ✓)`:''}`;$('accnt').textContent=` · ${aCust.length}${aSel2.size?` (${aSel2.size} ✓)`:''}`};
 function renderAdmin(){
  $('aol').innerHTML=catsHtml(aOrig,aSel,$('afilter').value.trim().toLowerCase());
  $('acl').innerHTML=flatHtml(aCust,aSel2)||`<p class="hint" style="margin:8px">${t('cEmpty')}</p>`;
  $('alos').innerHTML=loRows(aLos,'adminDelLo');
- $('acats').innerHTML=[...new Set(aOrig.map(o=>o.c).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+ $('acats').innerHTML=[...new Set(aOrig.flatMap(o=>o.c||[]))].sort().map(c=>`<option value="${esc(c)}">`).join('');
  updAdmin();
 }
 bindPicker($('aol'),()=>aSel,updAdmin);bindPicker($('acl'),()=>aSel2,updAdmin);
@@ -658,9 +748,10 @@ async function adminRemove(){
  const n=await rpc('cn_admin_words_remove',{p_lang:aLang,p_words:[...aSel]});
  if(n!==null){aSel.clear();alert(t('aRemoved',n===true?0:n));loadAdmin()}
 }
-async function adminCat(){
- if(!aSel.size)return;
- const n=await rpc('cn_admin_words_set_category',{p_lang:aLang,p_words:[...aSel],p_category:$('acat').value.trim()||null});
+async function adminCat(mode){   // kategória hozzáadása / levétele / cseréje a kijelölt szavakon
+ if(!aSel.size)return;const c=$('acat').value.trim();if(!c&&mode!='set')return;
+ const f=mode=='add'?'cn_admin_cat_add':mode=='remove'?'cn_admin_cat_remove':'cn_admin_words_set_category';
+ const n=await rpc(f,{p_lang:aLang,p_words:[...aSel],p_category:c||null});
  if(n!==null){aSel.clear();alert(t('aCatDone',n===true?0:n));loadAdmin()}
 }
 async function adminMove(){
